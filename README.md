@@ -2,7 +2,7 @@
 
 Personal finance management web application designed for everyday manual tracking in **ETB** (`Africa/Addis_Ababa` timezone).
 
-> **Build status:** Phase 1 — Project setup and architecture complete.
+> **Build status:** Phase 2 — PostgreSQL & Prisma schema complete.
 
 ## Architecture Overview
 
@@ -10,14 +10,17 @@ This repository keeps the frontend and backend cleanly separated:
 
 ```text
 money-managment/
-├── backend/              # Node.js + Express REST API (Prisma + PostgreSQL starting Phase 2)
+├── backend/              # Node.js + Express REST API (Prisma + PostgreSQL)
 │   ├── .env.example
 │   ├── package.json
+│   ├── prisma/
+│   │   ├── schema.prisma # User, Account, Category, Transaction, SavingsGoal
+│   │   └── seed.js       # Starter ETB categories, accounts, and savings goal
 │   └── src/
 │       ├── config/       # Environment variables & defaults
 │       ├── controllers/  # HTTP request/response handlers
 │       ├── middleware/   # Error handling, (auth & validation in later phases)
-│       ├── models/       # Database layer (Phase 2)
+│       ├── models/       # PrismaClient singleton & database health check
 │       ├── routes/       # Express route definitions mounted under /api
 │       ├── services/     # Financial business logic (balances, MoM comparisons, insights)
 │       ├── utils/        # Timezone and formatting helpers
@@ -41,18 +44,22 @@ money-managment/
         └── main.jsx
 ```
 
-## Getting Started (Phase 1)
+## Getting Started (Phase 2)
 
-### 1. Start the Backend API
+### 1. Configure & Start the Backend API
 
 ```powershell
 cd backend
-Copy-Item .env.example .env   # Optional for Phase 1; defaults work out of the box
+Copy-Item .env.example .env
+# Set DATABASE_URL in .env to your PostgreSQL instance
 npm install
+npm run db:generate
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
-Verify the API at: `http://localhost:5000/api/health`
+Verify the API at: `http://localhost:5000/api/health` (reports `database.status` as `connected`, `disconnected`, or `not_configured`).
 
 ### 2. Start the Frontend App
 
@@ -70,7 +77,7 @@ Open: `http://localhost:5173`
 ## Roadmap
 
 - [x] **Phase 1:** Project setup, folder architecture, React + Vite frontend, Express backend, light/dark theme tokens, and API health handshake
-- [ ] **Phase 2:** PostgreSQL database & Prisma schema (`User`, `Account`, `Category`, `Transaction`, `SavingsGoal`)
+- [x] **Phase 2:** PostgreSQL database & Prisma schema (`User`, `Account`, `Category`, `Transaction`, `SavingsGoal`)
 - [ ] **Phase 3:** Authentication, password hashing, session management, and protected routes
 - [ ] **Phase 4:** Accounts, manual transactions, transfers, and consistent balance calculation
 - [ ] **Phase 5:** Savings page, deposits/withdrawals, and savings goals
