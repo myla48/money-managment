@@ -15,8 +15,8 @@ const UPCOMING_PHASES = [
   { title: 'Phase 2: Database & Prisma Schema', detail: 'PostgreSQL setup, User, Account, Category, Transaction, SavingsGoal models', badge: 'Done' },
   { title: 'Phase 3: Authentication & Security', detail: 'Registration, login, password hashing, protected routes & sessions', badge: 'Done' },
   { title: 'Phase 4: Accounts & Transactions', detail: 'Manual entries, transfers without double-counting, atomic balance calculation', badge: 'Done' },
-  { title: 'Phase 5: Savings & Goals', detail: 'Deposits, withdrawals, goal tracking without counting savings as expenses', badge: 'Next' },
-  { title: 'Phase 6: Analytics, MoM Comparison & Insights', detail: 'Chart.js reports, automatic month-over-month deltas, data-driven insights', badge: 'Planned' },
+  { title: 'Phase 5: Savings & Goals', detail: 'Deposits, withdrawals, goal tracking without counting savings as expenses', badge: 'Done' },
+  { title: 'Phase 6: Analytics, MoM Comparison & Insights', detail: 'Chart.js reports, automatic month-over-month deltas, data-driven insights', badge: 'Done' },
 ];
 
 export function HomePage() {
@@ -47,7 +47,7 @@ export function HomePage() {
     <>
       <section className="hero-card" aria-labelledby="welcome-heading">
         <div>
-          <span className="hero-eyebrow">MyFinance · Phase 4 Ready</span>
+          <span className="hero-eyebrow">MyFinance · All 6 Phases Complete</span>
           <h2 id="welcome-heading" className="hero-title">
             Your personal finance workspace is protected
           </h2>

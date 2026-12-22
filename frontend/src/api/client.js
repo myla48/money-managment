@@ -115,4 +115,47 @@ export function deleteTransaction(id) {
   });
 }
 
+export function fetchSavingsGoals() {
+  return apiFetch('/savings-goals');
+}
+
+export function createSavingsGoal(payload) {
+  return apiFetch('/savings-goals', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateSavingsGoal(id, payload) {
+  return apiFetch(`/savings-goals/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteSavingsGoal(id) {
+  return apiFetch(`/savings-goals/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+export function depositToSavingsGoal(id, payload) {
+  return apiFetch(`/savings-goals/${id}/deposit`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function withdrawFromSavingsGoal(id, payload) {
+  return apiFetch(`/savings-goals/${id}/withdraw`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchAnalyticsOverview(month) {
+  const query = month ? `?month=${encodeURIComponent(month)}` : '';
+  return apiFetch(`/analytics/overview${query}`);
+}
+
 export { API_BASE_URL };

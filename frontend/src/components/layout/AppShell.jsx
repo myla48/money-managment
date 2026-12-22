@@ -7,8 +7,8 @@ const NAV_ITEMS = [
   { label: 'Overview', to: '/', badge: 'Home', enabled: true },
   { label: 'Accounts', to: '/accounts', badge: 'Phase 4', enabled: true },
   { label: 'Transactions', to: '/transactions', badge: 'Phase 4', enabled: true },
-  { label: 'Savings', to: '/savings', badge: 'Soon', enabled: false },
-  { label: 'Analytics', to: '/analytics', badge: 'Soon', enabled: false },
+  { label: 'Savings', to: '/savings', badge: 'Phase 5', enabled: true },
+  { label: 'Analytics', to: '/analytics', badge: 'Phase 6', enabled: true },
 ];
 
 const ROUTE_TITLES = {
@@ -23,6 +23,14 @@ const ROUTE_TITLES = {
   '/transactions': {
     title: 'Transactions',
     subtitle: 'Record manual income, expenses, and internal transfers',
+  },
+  '/savings': {
+    title: 'Savings & Goals',
+    subtitle: 'Track goals and move funds without counting savings as expenses',
+  },
+  '/analytics': {
+    title: 'Analytics & Insights',
+    subtitle: 'Chart.js reports, month-over-month deltas, and data-driven insights',
   },
 };
 

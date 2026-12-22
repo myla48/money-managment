@@ -2,7 +2,7 @@
 
 Personal finance management web application designed for everyday manual tracking in **ETB** (`Africa/Addis_Ababa` timezone).
 
-> **Build status:** Phase 4 — Accounts, manual transactions, transfers, and balance calculation complete.
+> **Build status:** All 6 phases complete — ready for PostgreSQL migration & launch.
 
 ## Architecture Overview
 
@@ -80,8 +80,8 @@ Open: `http://localhost:5173`
 - [x] **Phase 2:** PostgreSQL database & Prisma schema (`User`, `Account`, `Category`, `Transaction`, `SavingsGoal`)
 - [x] **Phase 3:** Authentication, password hashing, session management, and protected routes
 - [x] **Phase 4:** Accounts, manual transactions, transfers, and consistent balance calculation
-- [ ] **Phase 5:** Savings page, deposits/withdrawals, and savings goals
-- [ ] **Phase 6:** Analytics (Chart.js), automatic month-over-month comparison, and data-driven insights
+- [x] **Phase 5:** Savings page, deposits/withdrawals, and savings goals
+- [x] **Phase 6:** Analytics (Chart.js), automatic month-over-month comparison, and data-driven insights
 
 ## Security Principles
 
