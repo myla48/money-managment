@@ -1,5 +1,6 @@
 import app from './app.js';
 import { env } from './config/env.js';
+import { disconnectDatabase } from './models/prisma.js';
 
 const server = app.listen(env.port, () => {
   console.log(
@@ -8,9 +9,10 @@ const server = app.listen(env.port, () => {
 });
 
 // Graceful shutdown handling
-function shutdown(signal) {
+async function shutdown(signal) {
   console.log(`${signal} received. Closing MyFinance API server...`);
-  server.close(() => {
+  server.close(async () => {
+    await disconnectDatabase();
     process.exit(0);
   });
 }
