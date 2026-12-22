@@ -1,0 +1,86 @@
+/* ==========================================================================
+   MyFinance Design System Tokens
+   Light mode is the default; dark mode overrides surface/text tokens cleanly.
+   ========================================================================== */
+
+:root,
+[data-theme='light'] {
+  /* Core brand palette */
+  --color-primary: #153D32;
+  --color-primary-hover: #1D4F41;
+  --color-accent: #BCE8D2;
+  --color-accent-strong: #1F7A5A;
+  --color-expense: #D97757;
+  --color-expense-soft: #F7E4DC;
+
+  /* Surfaces */
+  --color-bg: #F7F8F4;
+  --color-surface: #FFFFFF;
+  --color-surface-sage: #D9E5DC;
+  --color-surface-muted: #EEF1EB;
+
+  /* Text */
+  --color-text: #252D29;
+  --color-text-secondary: #54615B;
+  --color-text-on-primary: #F7F8F4;
+
+  /* Borders & shadows */
+  --color-border: #D4DDD7;
+  --shadow-sm: 0 1px 2px rgba(21, 61, 50, 0.05);
+  --shadow-md: 0 8px 24px rgba(21, 61, 50, 0.08);
+
+  /* Semantic statuses */
+  --color-success-bg: #E3F5EC;
+  --color-success-text: #15593F;
+  --color-error-bg: #FCE9E3;
+  --color-error-text: #A64324;
+  --color-warning-bg: #FBF1DF;
+  --color-warning-text: #7D5411;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  /* Core brand palette adapted for comfortable dark contrast */
+  --color-primary: #BCE8D2;
+  --color-primary-hover: #D4F1E2;
+  --color-accent: #225445;
+  --color-accent-strong: #7ED4AF;
+  --color-expense: #E38B6E;
+  --color-expense-soft: #3D2821;
+
+  /* Surfaces */
+  --color-bg: #121816;
+  --color-surface: #1A2320;
+  --color-surface-sage: #22302B;
+  --color-surface-muted: #202B27;
+
+  /* Text */
+  --color-text: #ECF1ED;
+  --color-text-secondary: #A7B5AE;
+  --color-text-on-primary: #121816;
+
+  /* Borders & shadows */
+  --color-border: #2C3C36;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+
+  /* Semantic statuses */
+  --color-success-bg: #19382D;
+  --color-success-text: #95E0BE;
+  --color-error-bg: #3D231C;
+  --color-error-text: #F2A58C;
+  --color-warning-bg: #3B301B;
+  --color-warning-text: #F0CA7D;
+
+  color-scheme: dark;
+}
+
+:root {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --sidebar-width: 248px;
+}

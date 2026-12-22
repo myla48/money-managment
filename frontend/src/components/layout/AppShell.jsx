@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
 
 const NAV_ITEMS = [
-  { label: 'Setup Overview', badge: 'Phase 1', active: true },
+  { label: 'Workspace Overview', badge: 'Phase 3', active: true },
   { label: 'Dashboard', badge: 'Soon', active: false },
   { label: 'Transactions', badge: 'Soon', active: false },
   { label: 'Accounts', badge: 'Soon', active: false },
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
 ];
 
 export function AppShell({ children }) {
+  const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -58,6 +60,19 @@ export function AppShell({ children }) {
         </div>
 
         <div className="sidebar-footer">
+          {user && (
+            <div className="sidebar-user">
+              <div className="sidebar-user-name">{user.name}</div>
+              <div className="sidebar-user-email">{user.email}</div>
+              <button
+                type="button"
+                className="signout-btn"
+                onClick={logout}
+              >
+                Sign out
+              </button>
+            </div>
+          )}
           <div className="sidebar-meta">Currency: ETB</div>
           <div className="sidebar-meta">Timezone: Africa/Addis_Ababa</div>
         </div>
@@ -75,8 +90,8 @@ export function AppShell({ children }) {
               Menu
             </button>
             <div>
-              <h1 className="topbar-title">Phase 1 — Foundation</h1>
-              <p className="topbar-subtitle">Project setup, design system, and API handshake</p>
+              <h1 className="topbar-title">Phase 3 — Protected Workspace</h1>
+              <p className="topbar-subtitle">Authenticated session, design system, and API health</p>
             </div>
           </div>
 

@@ -12,9 +12,9 @@ const BRAND_SWATCHES = [
 ];
 
 const UPCOMING_PHASES = [
-  { title: 'Phase 2: Database & Prisma Schema', detail: 'PostgreSQL setup, User, Account, Category, Transaction, SavingsGoal models', badge: 'Next' },
-  { title: 'Phase 3: Authentication & Security', detail: 'Registration, login, password hashing, protected routes & sessions', badge: 'Planned' },
-  { title: 'Phase 4: Accounts & Transactions', detail: 'Manual entries, transfers without double-counting, atomic balance calculation', badge: 'Planned' },
+  { title: 'Phase 2: Database & Prisma Schema', detail: 'PostgreSQL setup, User, Account, Category, Transaction, SavingsGoal models', badge: 'Done' },
+  { title: 'Phase 3: Authentication & Security', detail: 'Registration, login, password hashing, protected routes & sessions', badge: 'Done' },
+  { title: 'Phase 4: Accounts & Transactions', detail: 'Manual entries, transfers without double-counting, atomic balance calculation', badge: 'Next' },
   { title: 'Phase 5: Savings & Goals', detail: 'Deposits, withdrawals, goal tracking without counting savings as expenses', badge: 'Planned' },
   { title: 'Phase 6: Analytics, MoM Comparison & Insights', detail: 'Chart.js reports, automatic month-over-month deltas, data-driven insights', badge: 'Planned' },
 ];
@@ -47,9 +47,9 @@ export function HomePage() {
     <>
       <section className="hero-card" aria-labelledby="welcome-heading">
         <div>
-          <span className="hero-eyebrow">MyFinance · Phase 1 Ready</span>
+          <span className="hero-eyebrow">MyFinance · Phase 3 Ready</span>
           <h2 id="welcome-heading" className="hero-title">
-            Your personal finance workspace is initialized
+            Your personal finance workspace is protected
           </h2>
           <p className="hero-text">
             Both the React + Vite frontend and the Express REST API are set up with clean
