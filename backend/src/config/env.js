@@ -10,4 +10,8 @@ export const env = {
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   appTimezone: process.env.APP_TIMEZONE || DEFAULT_TIMEZONE,
   databaseUrl: process.env.DATABASE_URL || '',
+  sessionSecret:
+    process.env.SESSION_SECRET || 'dev-only-insecure-session-secret-change-me',
+  sessionCookieName: process.env.SESSION_COOKIE_NAME || 'myfinance_session',
+  sessionTtlDays: Number(process.env.SESSION_TTL_DAYS) || 7,
 };

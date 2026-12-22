@@ -1,4 +1,5 @@
 import express from 'express';
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -24,8 +25,9 @@ if (env.nodeEnv !== 'test') {
   app.use(morgan('dev'));
 }
 
-// Parse JSON request bodies with a sensible size limit
+// Parse JSON request bodies and HTTP-only session cookies
 app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
 
 // Root endpoint for quick browser sanity checks
 app.get('/', (_req, res) => {
