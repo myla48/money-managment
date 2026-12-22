@@ -1,0 +1,223 @@
+import { prisma } from '../models/prisma.js';
+import {
+  centsToDecimalString,
+  decimalToCents,
+  parseAmountToCents,
+} from '../utils/money.js';
+
+const VALID_ACCOUNT_TYPES = new Set([
+  'CASH',
+  'BANK',
+  'MOBILE_MONEY',
+  'SAVINGS',
+  'OTHER',
+]);
+
+function createHttpError(statusCode, message) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+}
+
+/**
+ * Computes each account's current balance consistently from:
+ * initialBalance + INCOME + TRANSFER(in) + SAVINGS_WITHDRAWAL - EXPENSE - TRANSFER(out) - SAVINGS_DEPOSIT
+ */
+export async function listAccountsWithBalances(userId, { includeArchived = false } = {}) {
+  const accounts = await prisma.account.findMany({
+    where: {
+      userId,
+      ...(includeArchived ? {} : { isArchived: false }),
+    },
+    orderBy: [{ isArchived: 'asc' }, { createdAt: 'asc' }],
+  });
+
+  if (accounts.length === 0) {
+    return { accounts: [], totalBalance: '0.00' };
+  }
+
+  const accountIds = accounts.map((a) => a.id);
+
+  const [outgoingGroups, incomingTransferGroups] = await Promise.all([
+    prisma.transaction.groupBy({
+      by: ['accountId', 'type'],
+      where: {
+        userId,
+        accountId: { in: accountIds },
+      },
+      _sum: { amount: true },
+    }),
+    prisma.transaction.groupBy({
+      by: ['transferAccountId'],
+      where: {
+        userId,
+        type: 'TRANSFER',
+        transferAccountId: { in: accountIds },
+      },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  const deltaByAccountId = new Map();
+  for (const id of accountIds) {
+    deltaByAccountId.set(id, 0);
+  }
+
+  for (const group of outgoingGroups) {
+    const amountCents = decimalToCents(group._sum.amount);
+    const current = deltaByAccountId.get(group.accountId) ?? 0;
+
+    if (group.type === 'INCOME' || group.type === 'SAVINGS_WITHDRAWAL') {
+      deltaByAccountId.set(group.accountId, current + amountCents);
+    } else if (
+      group.type === 'EXPENSE' ||
+      group.type === 'TRANSFER' ||
+      group.type === 'SAVINGS_DEPOSIT'
+    ) {
+      deltaByAccountId.set(group.accountId, current - amountCents);
+    }
+  }
+
+  for (const group of incomingTransferGroups) {
+    if (!group.transferAccountId) continue;
+    const amountCents = decimalToCents(group._sum.amount);
+    const current = deltaByAccountId.get(group.transferAccountId) ?? 0;
+    deltaByAccountId.set(group.transferAccountId, current + amountCents);
+  }
+
+  let totalActiveCents = 0;
+
+  const enriched = accounts.map((account) => {
+    const initialCents = decimalToCents(account.initialBalance);
+    const deltaCents = deltaByAccountId.get(account.id) ?? 0;
+    const balanceCents = initialCents + deltaCents;
+
+    if (!account.isArchived) {
+      totalActiveCents += balanceCents;
+    }
+
+    return {
+      ...account,
+      initialBalance: centsToDecimalString(initialCents),
+      balance: centsToDecimalString(balanceCents),
+    };
+  });
+
+  return {
+    accounts: enriched,
+    totalBalance: centsToDecimalString(totalActiveCents),
+  };
+}
+
+export async function createAccount(userId, { name, type = 'CASH', initialBalance = '0' }) {
+  const trimmedName = typeof name === 'string' ? name.trim() : '';
+  if (!trimmedName || trimmedName.length < 2) {
+    throw createHttpError(400, 'Account name must be at least 2 characters.');
+  }
+
+  if (!VALID_ACCOUNT_TYPES.has(type)) {
+    throw createHttpError(400, 'Invalid account type.');
+  }
+
+  const initialCents = parseAmountToCents(initialBalance, {
+    allowZero: true,
+    fieldName: 'Initial balance',
+  });
+
+  const existing = await prisma.account.findUnique({
+    where: { userId_name: { userId, name: trimmedName } },
+    select: { id: true },
+  });
+  if (existing) {
+    throw createHttpError(409, 'An account with this name already exists.');
+  }
+
+  const created = await prisma.account.create({
+    data: {
+      userId,
+      name: trimmedName,
+      type,
+      initialBalance: centsToDecimalString(initialCents),
+      currency: 'ETB',
+    },
+  });
+
+  return {
+    ...created,
+    initialBalance: centsToDecimalString(initialCents),
+    balance: centsToDecimalString(initialCents),
+  };
+}
+
+export async function updateAccount(userId, accountId, updates) {
+  const existing = await prisma.account.findFirst({
+    where: { id: accountId, userId },
+  });
+  if (!existing) {
+    throw createHttpError(404, 'Account not found.');
+  }
+
+  const data = {};
+
+  if (updates.name !== undefined) {
+    const trimmedName = typeof updates.name === 'string' ? updates.name.trim() : '';
+    if (!trimmedName || trimmedName.length < 2) {
+      throw createHttpError(400, 'Account name must be at least 2 characters.');
+    }
+    if (trimmedName !== existing.name) {
+      const dup = await prisma.account.findUnique({
+        where: { userId_name: { userId, name: trimmedName } },
+        select: { id: true },
+      });
+      if (dup) {
+        throw createHttpError(409, 'An account with this name already exists.');
+      }
+    }
+    data.name = trimmedName;
+  }
+
+  if (updates.type !== undefined) {
+    if (!VALID_ACCOUNT_TYPES.has(updates.type)) {
+      throw createHttpError(400, 'Invalid account type.');
+    }
+    data.type = updates.type;
+  }
+
+  if (updates.isArchived !== undefined) {
+    data.isArchived = Boolean(updates.isArchived);
+  }
+
+  const updated = await prisma.account.update({
+    where: { id: accountId },
+    data,
+  });
+
+  const { accounts } = await listAccountsWithBalances(userId, { includeArchived: true });
+  return accounts.find((a) => a.id === updated.id);
+}
+
+export async function deleteAccount(userId, accountId) {
+  const existing = await prisma.account.findFirst({
+    where: { id: accountId, userId },
+    select: { id: true },
+  });
+  if (!existing) {
+    throw createHttpError(404, 'Account not found.');
+  }
+
+  const txCount = await prisma.transaction.count({
+    where: {
+      userId,
+      OR: [{ accountId }, { transferAccountId: accountId }],
+    },
+  });
+
+  if (txCount > 0) {
+    throw createHttpError(
+      409,
+      'Cannot delete an account with existing transactions. Archive it instead.',
+    );
+  }
+
+  await prisma.account.delete({ where: { id: accountId } });
+}

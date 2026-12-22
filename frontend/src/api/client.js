@@ -54,4 +54,65 @@ export function fetchCurrentUser() {
   return apiFetch('/auth/me');
 }
 
+export function fetchAccounts({ includeArchived = false } = {}) {
+  const query = includeArchived ? '?includeArchived=true' : '';
+  return apiFetch(`/accounts${query}`);
+}
+
+export function createAccount(payload) {
+  return apiFetch('/accounts', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateAccount(id, payload) {
+  return apiFetch(`/accounts/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteAccount(id) {
+  return apiFetch(`/accounts/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+export function fetchCategories(type) {
+  const query = type ? `?type=${encodeURIComponent(type)}` : '';
+  return apiFetch(`/categories${query}`);
+}
+
+export function createCategory(payload) {
+  return apiFetch('/categories', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchTransactions(params = {}) {
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      searchParams.set(key, String(value));
+    }
+  });
+  const qs = searchParams.toString();
+  return apiFetch(`/transactions${qs ? `?${qs}` : ''}`);
+}
+
+export function createTransaction(payload) {
+  return apiFetch('/transactions', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteTransaction(id) {
+  return apiFetch(`/transactions/${id}`, {
+    method: 'DELETE',
+  });
+}
+
 export { API_BASE_URL };
