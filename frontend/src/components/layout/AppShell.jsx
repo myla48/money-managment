@@ -1,22 +1,38 @@
 import { useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
 
 const NAV_ITEMS = [
-  { label: 'Workspace Overview', badge: 'Phase 3', active: true },
-  { label: 'Dashboard', badge: 'Soon', active: false },
-  { label: 'Transactions', badge: 'Soon', active: false },
-  { label: 'Accounts', badge: 'Soon', active: false },
-  { label: 'Savings', badge: 'Soon', active: false },
-  { label: 'Analytics', badge: 'Soon', active: false },
-  { label: 'Comparisons', badge: 'Soon', active: false },
-  { label: 'Insights', badge: 'Soon', active: false },
+  { label: 'Overview', to: '/', badge: 'Home', enabled: true },
+  { label: 'Accounts', to: '/accounts', badge: 'Phase 4', enabled: true },
+  { label: 'Transactions', to: '/transactions', badge: 'Phase 4', enabled: true },
+  { label: 'Savings', to: '/savings', badge: 'Soon', enabled: false },
+  { label: 'Analytics', to: '/analytics', badge: 'Soon', enabled: false },
 ];
+
+const ROUTE_TITLES = {
+  '/': {
+    title: 'Overview',
+    subtitle: 'Workspace health, defaults, and roadmap',
+  },
+  '/accounts': {
+    title: 'Accounts',
+    subtitle: 'Manage wallets, bank accounts, and consistent ETB balances',
+  },
+  '/transactions': {
+    title: 'Transactions',
+    subtitle: 'Record manual income, expenses, and internal transfers',
+  },
+};
 
 export function AppShell({ children }) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+
+  const headerMeta = ROUTE_TITLES[location.pathname] ?? ROUTE_TITLES['/'];
 
   return (
     <div className="app-shell">
@@ -43,16 +59,28 @@ export function AppShell({ children }) {
             <ul className="nav-list">
               {NAV_ITEMS.map((item) => (
                 <li key={item.label}>
-                  <button
-                    type="button"
-                    className={`nav-item ${item.active ? 'active' : ''}`}
-                    aria-current={item.active ? 'page' : undefined}
-                    disabled={!item.active}
-                    onClick={() => setSidebarOpen(false)}
-                  >
-                    <span>{item.label}</span>
-                    <span className="nav-badge">{item.badge}</span>
-                  </button>
+                  {item.enabled ? (
+                    <NavLink
+                      to={item.to}
+                      end={item.to === '/'}
+                      className={({ isActive }) =>
+                        `nav-item nav-link ${isActive ? 'active' : ''}`
+                      }
+                      onClick={() => setSidebarOpen(false)}
+                    >
+                      <span>{item.label}</span>
+                      <span className="nav-badge">{item.badge}</span>
+                    </NavLink>
+                  ) : (
+                    <button
+                      type="button"
+                      className="nav-item"
+                      disabled
+                    >
+                      <span>{item.label}</span>
+                      <span className="nav-badge">{item.badge}</span>
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -90,8 +118,8 @@ export function AppShell({ children }) {
               Menu
             </button>
             <div>
-              <h1 className="topbar-title">Phase 3 — Protected Workspace</h1>
-              <p className="topbar-subtitle">Authenticated session, design system, and API health</p>
+              <h1 className="topbar-title">{headerMeta.title}</h1>
+              <p className="topbar-subtitle">{headerMeta.subtitle}</p>
             </div>
           </div>
 

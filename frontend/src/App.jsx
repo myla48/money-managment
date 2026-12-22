@@ -2,9 +2,11 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute.jsx';
 import { AppShell } from './components/layout/AppShell.jsx';
 import { useAuth } from './context/AuthContext.jsx';
+import { AccountsPage } from './pages/AccountsPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
+import { TransactionsPage } from './pages/TransactionsPage.jsx';
 
 function PublicOnlyRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -51,6 +53,26 @@ export default function App() {
           <ProtectedRoute>
             <AppShell>
               <HomePage />
+            </AppShell>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/accounts"
+        element={
+          <ProtectedRoute>
+            <AppShell>
+              <AccountsPage />
+            </AppShell>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/transactions"
+        element={
+          <ProtectedRoute>
+            <AppShell>
+              <TransactionsPage />
             </AppShell>
           </ProtectedRoute>
         }
