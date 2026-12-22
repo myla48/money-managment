@@ -1,12 +1,13 @@
 import { Router } from 'express';
+import authRoutes from './authRoutes.js';
 import healthRoutes from './healthRoutes.js';
 
 const router = Router();
 
 router.use('/health', healthRoutes);
+router.use('/auth', authRoutes);
 
 // Future phases will mount feature routers here:
-// router.use('/auth', authRoutes);
 // router.use('/accounts', accountRoutes);
 // router.use('/categories', categoryRoutes);
 // router.use('/transactions', transactionRoutes);
