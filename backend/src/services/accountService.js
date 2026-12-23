@@ -73,12 +73,19 @@ export async function listAccountsWithBalances(userId, { includeArchived = false
     const amountCents = decimalToCents(group._sum.amount);
     const current = deltaByAccountId.get(group.accountId) ?? 0;
 
-    if (group.type === 'INCOME' || group.type === 'SAVINGS_WITHDRAWAL') {
+    if (
+      group.type === 'INCOME' ||
+      group.type === 'SAVINGS_WITHDRAWAL' ||
+      group.type === 'LOAN_REPAYMENT_RECEIVED' ||
+      group.type === 'LOAN_BORROWED'
+    ) {
       deltaByAccountId.set(group.accountId, current + amountCents);
     } else if (
       group.type === 'EXPENSE' ||
       group.type === 'TRANSFER' ||
-      group.type === 'SAVINGS_DEPOSIT'
+      group.type === 'SAVINGS_DEPOSIT' ||
+      group.type === 'LOAN_GIVEN' ||
+      group.type === 'DEBT_REPAYMENT_PAID'
     ) {
       deltaByAccountId.set(group.accountId, current - amountCents);
     }
