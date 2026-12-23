@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useTheme } from '../context/ThemeContext.jsx';
+import { PAGE_IMAGES } from '../utils/pageImages.js';
 
 export function RegisterPage() {
   const { register } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -52,35 +51,29 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-topbar">
-        <div className="brand">
+    <div
+      className="auth-forest-page"
+      style={{ backgroundImage: `url('${PAGE_IMAGES.register}')` }}
+    >
+      <div className="auth-forest-overlay" aria-hidden="true" />
+
+      <main className="auth-glass-card" aria-labelledby="register-heading">
+        <div className="auth-brand-header">
           <div className="brand-mark" aria-hidden="true">
             MF
           </div>
           <div>
-            <div className="brand-name">MyFinance</div>
-            <div className="brand-subtitle">Personal Ledger (ETB)</div>
+            <div className="auth-brand-name">MyFinance</div>
+            <p className="auth-tagline">A clearer way to manage your money.</p>
           </div>
         </div>
-        <button
-          type="button"
-          className="theme-toggle"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-        >
-          <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
-          <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
-        </button>
-      </div>
 
-      <main className="auth-card" aria-labelledby="register-heading">
         <div className="auth-header">
           <h1 id="register-heading" className="auth-title">
             Create your account
           </h1>
           <p className="card-description">
-            Manual personal finance tracking in ETB—no bank passwords required.
+            Start tracking your ETB income, spending, and savings.
           </p>
         </div>
 
@@ -100,7 +93,7 @@ export function RegisterPage() {
               type="text"
               className="form-input"
               autoComplete="name"
-              placeholder="Abebe Bikila"
+              placeholder="Your name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required

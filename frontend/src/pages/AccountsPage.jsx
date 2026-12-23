@@ -5,7 +5,9 @@ import {
   fetchAccounts,
   updateAccount,
 } from '../api/client.js';
+import { PageBanner } from '../components/layout/PageBanner.jsx';
 import { formatCurrency } from '../utils/format.js';
+import { PAGE_IMAGES } from '../utils/pageImages.js';
 
 const ACCOUNT_TYPES = [
   { value: 'CASH', label: 'Cash' },
@@ -99,26 +101,23 @@ export function AccountsPage() {
 
   return (
     <>
-      <section className="hero-card" aria-labelledby="accounts-summary-heading">
-        <div>
-          <span className="hero-eyebrow">Active Net Balance</span>
-          <h2 id="accounts-summary-heading" className="hero-title">
-            {formatCurrency(totalBalance)}
-          </h2>
-          <p className="hero-text">
-            Calculated consistently across all active accounts from initial balances,
-            income, expenses, and transfers without double-counting.
-          </p>
-        </div>
-        <label className="checkbox-inline">
-          <input
-            type="checkbox"
-            checked={includeArchived}
-            onChange={(e) => setIncludeArchived(e.target.checked)}
-          />
-          <span>Show archived accounts</span>
-        </label>
-      </section>
+      <PageBanner
+        imageUrl={PAGE_IMAGES.accounts}
+        eyebrow="My Accounts"
+        title={formatCurrency(totalBalance)}
+        subtitle="Active net balance across your cash, bank, mobile money, and savings accounts."
+        headingId="accounts-summary-heading"
+        action={
+          <label className="checkbox-inline banner-checkbox">
+            <input
+              type="checkbox"
+              checked={includeArchived}
+              onChange={(e) => setIncludeArchived(e.target.checked)}
+            />
+            <span>Show archived</span>
+          </label>
+        }
+      />
 
       <div className="card-grid">
         <section className="card" aria-labelledby="add-account-heading">

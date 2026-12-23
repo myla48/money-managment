@@ -19,21 +19,34 @@ export function getCurrentAddisYearMonth(now = new Date()) {
     timeZone: env.appTimezone,
     year: 'numeric',
     month: '2-digit',
+    day: '2-digit',
   }).formatToParts(now);
 
   const year = Number(parts.find((p) => p.type === 'year')?.value);
   const month = Number(parts.find((p) => p.type === 'month')?.value);
-  return { year, month };
+  const day = Number(parts.find((p) => p.type === 'day')?.value);
+  return { year, month, day };
 }
 
 /**
  * Computes UTC Date bounds [start, end) corresponding to a calendar month
  * in Africa/Addis_Ababa (UTC+03:00, no DST).
  */
-export function getAddisMonthBounds(year, month) {
+export function getAddisMonthBounds(year, month, maxDay = null) {
   const start = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0) - ADDIS_OFFSET_MS);
-  const end = new Date(Date.UTC(year, month, 1, 0, 0, 0) - ADDIS_OFFSET_MS);
-  return { start, end };
+  const nextMonthStart = new Date(
+    Date.UTC(year, month, 1, 0, 0, 0) - ADDIS_OFFSET_MS,
+  );
+  if (!maxDay) {
+    return { start, end: nextMonthStart };
+  }
+  const clampedEnd = new Date(
+    Date.UTC(year, month - 1, maxDay + 1, 0, 0, 0) - ADDIS_OFFSET_MS,
+  );
+  return {
+    start,
+    end: clampedEnd < nextMonthStart ? clampedEnd : nextMonthStart,
+  };
 }
 
 function shiftYearMonth(year, month, deltaMonths) {
@@ -177,7 +190,8 @@ function generateInsights({
 }
 
 export async function getAnalyticsOverview(userId, monthParam) {
-  let target = getCurrentAddisYearMonth();
+  const today = getCurrentAddisYearMonth();
+  let target = { year: today.year, month: today.month };
 
   if (monthParam) {
     const match = MONTH_PARAM_REGEX.exec(String(monthParam).trim());
@@ -191,6 +205,10 @@ export async function getAnalyticsOverview(userId, monthParam) {
     }
     target = { year, month };
   }
+
+  const isCurrentMonth =
+    target.year === today.year && target.month === today.month;
+  const elapsedDays = isCurrentMonth ? today.day : null;
 
   const prev = shiftYearMonth(target.year, target.month, -1);
   const sixMonthsStart = shiftYearMonth(target.year, target.month, -5);
@@ -207,13 +225,14 @@ export async function getAnalyticsOverview(userId, monthParam) {
       },
     },
     include: {
+      account: { select: { id: true, name: true } },
       category: { select: { id: true, name: true, color: true } },
     },
     orderBy: { occurredAt: 'asc' },
   });
 
-  const currentBounds = getAddisMonthBounds(target.year, target.month);
-  const prevBounds = getAddisMonthBounds(prev.year, prev.month);
+  const currentBounds = getAddisMonthBounds(target.year, target.month, elapsedDays);
+  const prevBounds = getAddisMonthBounds(prev.year, prev.month, elapsedDays);
 
   const currentTxs = transactions.filter(
     (t) => t.occurredAt >= currentBounds.start && t.occurredAt < currentBounds.end,
@@ -293,11 +312,31 @@ export async function getAnalyticsOverview(userId, monthParam) {
   const monthLabel = formatMonthLabel(target.year, target.month);
   const prevLabel = formatMonthLabel(prev.year, prev.month);
 
+  const recentExpenses = currentTxs
+    .filter((t) => t.type === 'EXPENSE')
+    .slice(-10)
+    .reverse()
+    .map((t) => ({
+      id: t.id,
+      amount: centsToDecimalString(decimalToCents(t.amount)),
+      description: t.description,
+      occurredAt: t.occurredAt,
+      account: t.account,
+      category: t.category,
+    }));
+
   return {
     selectedMonth: formatMonthKey(target.year, target.month),
     selectedMonthLabel: monthLabel,
     previousMonth: formatMonthKey(prev.year, prev.month),
     previousMonthLabel: prevLabel,
+    isPartialMonthComparison: isCurrentMonth,
+    elapsedDays,
+    selectedMonthBounds: {
+      from: currentBounds.start.toISOString(),
+      to: new Date(currentBounds.end.getTime() - 1).toISOString(),
+    },
+    recentExpenses,
     comparison: {
       income: {
         current: centsToDecimalString(currentSummary.incomeCents),

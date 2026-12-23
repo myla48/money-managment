@@ -1,194 +1,247 @@
 import { useCallback, useEffect, useState } from 'react';
-import { API_BASE_URL, fetchHealth } from '../api/client.js';
-import { APP_CURRENCY, APP_TIMEZONE, formatLocalDate } from '../utils/format.js';
+import { Link } from 'react-router-dom';
+import {
+  fetchAccounts,
+  fetchAnalyticsOverview,
+  fetchTransactions,
+} from '../api/client.js';
+import { PageBanner } from '../components/layout/PageBanner.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import {
+  formatCurrency,
+  formatFullDate,
+  formatLocalDate,
+  getAddisTodayBounds,
+} from '../utils/format.js';
+import { PAGE_IMAGES } from '../utils/pageImages.js';
 
-const BRAND_SWATCHES = [
-  { name: 'Forest Green', hex: '#153D32' },
-  { name: 'Warm Ivory', hex: '#F7F8F4' },
-  { name: 'Soft Mint', hex: '#BCE8D2' },
-  { name: 'Charcoal', hex: '#252D29' },
-  { name: 'Terracotta', hex: '#D97757' },
-  { name: 'Sage Surface', hex: '#D9E5DC' },
-];
+function getComparisonSummary(analytics) {
+  const expense = analytics?.comparison?.expense;
+  if (!expense) return null;
 
-const UPCOMING_PHASES = [
-  { title: 'Phase 2: Database & Prisma Schema', detail: 'PostgreSQL setup, User, Account, Category, Transaction, SavingsGoal models', badge: 'Done' },
-  { title: 'Phase 3: Authentication & Security', detail: 'Registration, login, password hashing, protected routes & sessions', badge: 'Done' },
-  { title: 'Phase 4: Accounts & Transactions', detail: 'Manual entries, transfers without double-counting, atomic balance calculation', badge: 'Done' },
-  { title: 'Phase 5: Savings & Goals', detail: 'Deposits, withdrawals, goal tracking without counting savings as expenses', badge: 'Done' },
-  { title: 'Phase 6: Analytics, MoM Comparison & Insights', detail: 'Chart.js reports, automatic month-over-month deltas, data-driven insights', badge: 'Done' },
-];
+  const diff = Number(expense.delta?.amount ?? 0);
+  const prevLabel = analytics.previousMonthLabel;
+  const periodNote = analytics.isPartialMonthComparison
+    ? `first ${analytics.elapsedDays} day${analytics.elapsedDays === 1 ? '' : 's'} of ${prevLabel}`
+    : prevLabel;
+
+  if (Number(expense.current) === 0 && Number(expense.previous) === 0) {
+    return {
+      tone: 'neutral',
+      headline: 'No spending recorded yet for this comparison period.',
+      detail: `Comparing against ${periodNote}.`,
+    };
+  }
+
+  if (diff > 0) {
+    return {
+      tone: 'bad',
+      headline: `Spending increased by ${formatCurrency(diff)}`,
+      detail: `Compared to the ${periodNote} (${expense.delta.percentChange !== null ? `+${expense.delta.percentChange}%` : 'new spending'}).`,
+    };
+  }
+
+  if (diff < 0) {
+    return {
+      tone: 'good',
+      headline: `Spending decreased by ${formatCurrency(Math.abs(diff))}`,
+      detail: `Compared to the ${periodNote} (${expense.delta.percentChange}%).`,
+    };
+  }
+
+  return {
+    tone: 'neutral',
+    headline: 'Spending is unchanged',
+    detail: `Same total as the ${periodNote}.`,
+  };
+}
 
 export function HomePage() {
-  const [status, setStatus] = useState('loading');
-  const [health, setHealth] = useState(null);
-  const [errorMessage, setErrorMessage] = useState('');
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const checkBackend = useCallback(async () => {
-    setStatus('loading');
-    setErrorMessage('');
+  const [totalBalance, setTotalBalance] = useState('0.00');
+  const [spentToday, setSpentToday] = useState('0.00');
+  const [spentThisMonth, setSpentThisMonth] = useState('0.00');
+  const [incomeThisMonth, setIncomeThisMonth] = useState('0.00');
+  const [recentTransactions, setRecentTransactions] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
 
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError('');
     try {
-      const data = await fetchHealth();
-      setHealth(data);
-      setStatus('ok');
+      const todayBounds = getAddisTodayBounds();
+      const [accountsRes, todayRes, recentRes, analyticsRes] = await Promise.all([
+        fetchAccounts(),
+        fetchTransactions({
+          type: 'EXPENSE',
+          from: todayBounds.from,
+          to: todayBounds.to,
+          limit: 1,
+        }),
+        fetchTransactions({ limit: 5 }),
+        fetchAnalyticsOverview(),
+      ]);
+
+      setTotalBalance(accountsRes.totalBalance ?? '0.00');
+      setSpentToday(todayRes.summary?.totalExpense ?? '0.00');
+      setSpentThisMonth(analyticsRes.comparison?.expense?.current ?? '0.00');
+      setIncomeThisMonth(analyticsRes.comparison?.income?.current ?? '0.00');
+      setRecentTransactions(recentRes.transactions ?? []);
+      setAnalytics(analyticsRes);
     } catch (err) {
-      setHealth(null);
-      setErrorMessage(err.message || 'Could not reach the backend API.');
-      setStatus('error');
+      setError(err.message || 'Unable to load your financial overview.');
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    checkBackend();
-  }, [checkBackend]);
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const comparison = getComparisonSummary(analytics);
+  const firstName = user?.name?.split(' ')[0] || 'there';
 
   return (
     <>
-      <section className="hero-card" aria-labelledby="welcome-heading">
-        <div>
-          <span className="hero-eyebrow">MyFinance · All 6 Phases Complete</span>
-          <h2 id="welcome-heading" className="hero-title">
-            Your personal finance workspace is protected
-          </h2>
-          <p className="hero-text">
-            Both the React + Vite frontend and the Express REST API are set up with clean
-            separation, light/dark theme tokens, and <code>{APP_TIMEZONE}</code> date
-            handling. No sample financial data has been added—your real ledger starts
-            clean in the next phases.
-          </p>
+      <PageBanner
+        imageUrl={PAGE_IMAGES.dashboard}
+        eyebrow={formatFullDate()}
+        title={`Welcome back, ${firstName}`}
+        subtitle="Here is your money overview."
+        headingId="welcome-heading"
+        action={
+          <Link to="/add-transaction" className="btn btn-primary banner-cta">
+            + Add Transaction
+          </Link>
+        }
+      />
+
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
         </div>
-        <button type="button" className="btn btn-primary" onClick={checkBackend}>
-          Test API Connection
-        </button>
+      )}
+
+      <section className="summary-grid-4" aria-label="Money overview">
+        <div className="summary-card">
+          <div className="meta-label">Total Balance</div>
+          <div className="summary-amount">
+            {loading ? '—' : formatCurrency(totalBalance)}
+          </div>
+          <div className="tx-desc">Across active accounts</div>
+        </div>
+
+        <div className="summary-card">
+          <div className="meta-label">Money Spent Today</div>
+          <div className="summary-amount amount-expense">
+            {loading ? '—' : formatCurrency(spentToday)}
+          </div>
+          <div className="tx-desc">Today&apos;s expenses</div>
+        </div>
+
+        <div className="summary-card">
+          <div className="meta-label">Money Spent This Month</div>
+          <div className="summary-amount amount-expense">
+            {loading ? '—' : formatCurrency(spentThisMonth)}
+          </div>
+          <div className="tx-desc">
+            {analytics?.selectedMonthLabel || 'Current month'}
+          </div>
+        </div>
+
+        <div className="summary-card">
+          <div className="meta-label">Income This Month</div>
+          <div className="summary-amount amount-income">
+            {loading ? '—' : formatCurrency(incomeThisMonth)}
+          </div>
+          <div className="tx-desc">
+            {analytics?.selectedMonthLabel || 'Current month'}
+          </div>
+        </div>
       </section>
 
-      <section className="card" aria-labelledby="api-status-heading">
+      {!loading && comparison && (
+        <section className="card" aria-labelledby="mom-heading">
+          <div className="card-header">
+            <div>
+              <h2 id="mom-heading" className="card-title">
+                Monthly Spending Comparison
+              </h2>
+              <p className="card-description">{comparison.detail}</p>
+            </div>
+            <span className={`delta-pill ${comparison.tone}`}>
+              {comparison.headline}
+            </span>
+          </div>
+        </section>
+      )}
+
+      <section className="card" aria-labelledby="recent-tx-heading">
         <div className="card-header">
           <div>
-            <h3 id="api-status-heading" className="card-title">
-              Backend API Health Check
-            </h3>
+            <h2 id="recent-tx-heading" className="card-title">
+              Recent Transactions
+            </h2>
             <p className="card-description">
-              Live request to <code>{API_BASE_URL}/health</code>
+              Your latest recorded entries in ETB.
             </p>
           </div>
-          <span className={`status-pill ${status}`}>
-            {status === 'loading' && 'Checking…'}
-            {status === 'ok' && 'Connected'}
-            {status === 'error' && 'Disconnected'}
-          </span>
+          <Link to="/transactions" className="text-link">
+            View all transactions →
+          </Link>
         </div>
 
-        {status === 'loading' && (
-          <p className="card-description">Contacting the Express server…</p>
-        )}
-
-        {status === 'error' && (
-          <div className="error-box" role="alert">
-            <strong>Could not connect:</strong> {errorMessage}. Make sure the backend is
-            running with <code>npm run dev</code> inside <code>backend/</code>.
+        {loading ? (
+          <p className="card-description">Loading your transactions…</p>
+        ) : recentTransactions.length === 0 ? (
+          <div className="empty-state">
+            <p className="empty-state-text">
+              Your financial journey starts here. Add your first transaction.
+            </p>
+            <Link to="/add-transaction" className="btn btn-primary">
+              Add Transaction
+            </Link>
           </div>
-        )}
-
-        {status === 'ok' && health && (
-          <div className="meta-list">
-            <div className="meta-item">
-              <div className="meta-label">Service</div>
-              <div className="meta-value">{health.service}</div>
-            </div>
-            <div className="meta-item">
-              <div className="meta-label">Environment</div>
-              <div className="meta-value">{health.environment}</div>
-            </div>
-            <div className="meta-item">
-              <div className="meta-label">Timezone</div>
-              <div className="meta-value">{health.timezone}</div>
-            </div>
-            <div className="meta-item">
-              <div className="meta-label">Local Date (API)</div>
-              <div className="meta-value">{health.localDate}</div>
-            </div>
-            <div className="meta-item">
-              <div className="meta-label">Currency</div>
-              <div className="meta-value">{health.currency}</div>
-            </div>
-            <div className="meta-item">
-              <div className="meta-label">Uptime</div>
-              <div className="meta-value">{health.uptimeSeconds}s</div>
-            </div>
-          </div>
-        )}
-      </section>
-
-      <div className="card-grid">
-        <section className="card" aria-labelledby="locale-heading">
-          <h3 id="locale-heading" className="card-title">
-            Regional Defaults
-          </h3>
-          <p className="card-description">
-            Financial dates, daily reports, and month-over-month comparisons will use
-            these settings across both frontend and backend.
-          </p>
-          <div className="meta-list">
-            <div className="meta-item">
-              <div className="meta-label">Default Currency</div>
-              <div className="meta-value">{APP_CURRENCY}</div>
-            </div>
-            <div className="meta-item">
-              <div className="meta-label">Today (Browser)</div>
-              <div className="meta-value">{formatLocalDate()}</div>
-            </div>
-          </div>
-        </section>
-
-        <section className="card" aria-labelledby="palette-heading">
-          <h3 id="palette-heading" className="card-title">
-            Brand Color Tokens
-          </h3>
-          <p className="card-description">
-            Light mode is the default. Toggle dark mode in the header to verify both themes.
-          </p>
-          <div className="swatch-grid">
-            {BRAND_SWATCHES.map((swatch) => (
-              <div className="swatch" key={swatch.hex}>
-                <div
-                  className="swatch-color"
-                  style={{ backgroundColor: swatch.hex }}
-                  aria-hidden="true"
-                />
-                <div className="swatch-info">
-                  <span className="swatch-name">{swatch.name}</span>
-                  <span className="swatch-hex">{swatch.hex}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <section className="card" aria-labelledby="roadmap-heading">
-        <div>
-          <h3 id="roadmap-heading" className="card-title">
-            Incremental Build Roadmap
-          </h3>
-          <p className="card-description">
-            Each stage is built, explained, and verified before moving on.
-          </p>
-        </div>
-        <ul className="phase-list">
-          {UPCOMING_PHASES.map((phase) => (
-            <li className="phase-item" key={phase.title}>
-              <div>
-                <strong>{phase.title}</strong>
+        ) : (
+          <ul className="simple-list">
+            {recentTransactions.map((tx) => (
+              <li className="simple-list-item" key={tx.id}>
                 <div>
-                  <span>{phase.detail}</span>
+                  <div className="simple-item-title">
+                    {tx.category?.name ||
+                      (tx.type === 'TRANSFER'
+                        ? `${tx.account?.name} → ${tx.transferAccount?.name}`
+                        : tx.type === 'SAVINGS_DEPOSIT'
+                          ? 'Savings Deposit'
+                          : tx.type === 'SAVINGS_WITHDRAWAL'
+                            ? 'Savings Withdrawal'
+                            : tx.type)}
+                  </div>
+                  <div className="tx-desc">
+                    {formatLocalDate(tx.occurredAt)} · {tx.account?.name}
+                    {tx.description ? ` · ${tx.description}` : ''}
+                  </div>
                 </div>
-              </div>
-              <span className="nav-badge">{phase.badge}</span>
-            </li>
-          ))}
-        </ul>
+                <div
+                  className={
+                    tx.type === 'INCOME' || tx.type === 'SAVINGS_WITHDRAWAL'
+                      ? 'amount-income'
+                      : tx.type === 'EXPENSE' || tx.type === 'SAVINGS_DEPOSIT'
+                        ? 'amount-expense'
+                        : ''
+                  }
+                >
+                  {tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : ''}
+                  {formatCurrency(tx.amount)}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </>
   );

@@ -153,10 +153,13 @@ export function TransactionsPage() {
   }
 
   async function handleDelete(id) {
+    if (!window.confirm('Are you sure you want to delete this transaction?')) {
+      return;
+    }
     setError('');
     try {
       await deleteTransaction(id);
-      await loadTransactions();
+      await Promise.all([loadTransactions(), loadReferenceData()]);
     } catch (err) {
       setError(err.message || 'Could not delete transaction.');
     }

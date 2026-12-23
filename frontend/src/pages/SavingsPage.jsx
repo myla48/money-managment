@@ -8,7 +8,9 @@ import {
   updateSavingsGoal,
   withdrawFromSavingsGoal,
 } from '../api/client.js';
+import { PageBanner } from '../components/layout/PageBanner.jsx';
 import { formatCurrency, formatLocalDate } from '../utils/format.js';
+import { PAGE_IMAGES } from '../utils/pageImages.js';
 
 export function SavingsPage() {
   const [goals, setGoals] = useState([]);
@@ -172,6 +174,14 @@ export function SavingsPage() {
 
   return (
     <>
+      <PageBanner
+        imageUrl={PAGE_IMAGES.savings}
+        eyebrow="Savings & Goals"
+        title={formatCurrency(summary.totalSaved)}
+        subtitle="Set aside money for your future without counting savings as expenses."
+        headingId="savings-banner-heading"
+      />
+
       <section className="summary-strip" aria-label="Savings summary">
         <div className="meta-item">
           <div className="meta-label">Total Saved in Goals</div>
