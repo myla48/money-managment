@@ -61,9 +61,11 @@ export function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const [hasAccounts, setHasAccounts] = useState(true);
   const [availableBalance, setAvailableBalance] = useState('0.00');
   const [savingsBalance, setSavingsBalance] = useState('0.00');
   const [totalMoney, setTotalMoney] = useState('0.00');
+  const [incomeToday, setIncomeToday] = useState('0.00');
   const [spentToday, setSpentToday] = useState('0.00');
   const [spentThisMonth, setSpentThisMonth] = useState('0.00');
   const [incomeThisMonth, setIncomeThisMonth] = useState('0.00');
@@ -75,10 +77,22 @@ export function HomePage() {
     setError('');
     try {
       const todayBounds = getAddisTodayBounds();
-      const [accountsRes, todayRes, recentRes, analyticsRes] = await Promise.all([
-        fetchAccounts(),
+      const [
+        accountsRes,
+        todayExpenseRes,
+        todayIncomeRes,
+        recentRes,
+        analyticsRes,
+      ] = await Promise.all([
+        fetchAccounts({ includeArchived: true }),
         fetchTransactions({
           type: 'EXPENSE',
+          from: todayBounds.from,
+          to: todayBounds.to,
+          limit: 1,
+        }),
+        fetchTransactions({
+          type: 'INCOME',
           from: todayBounds.from,
           to: todayBounds.to,
           limit: 1,
@@ -87,10 +101,12 @@ export function HomePage() {
         fetchAnalyticsOverview(),
       ]);
 
+      setHasAccounts((accountsRes.accounts ?? []).length > 0);
       setAvailableBalance(accountsRes.availableBalance ?? '0.00');
       setSavingsBalance(accountsRes.savingsBalance ?? '0.00');
       setTotalMoney(accountsRes.totalMoney ?? accountsRes.totalBalance ?? '0.00');
-      setSpentToday(todayRes.summary?.totalExpense ?? '0.00');
+      setSpentToday(todayExpenseRes.summary?.totalExpense ?? '0.00');
+      setIncomeToday(todayIncomeRes.summary?.totalIncome ?? '0.00');
       setSpentThisMonth(analyticsRes.comparison?.expense?.current ?? '0.00');
       setIncomeThisMonth(analyticsRes.comparison?.income?.current ?? '0.00');
       setRecentTransactions(recentRes.transactions ?? []);
@@ -130,6 +146,25 @@ export function HomePage() {
         </div>
       )}
 
+      {!loading && !hasAccounts && (
+        <section className="card" aria-labelledby="first-setup-heading">
+          <div className="card-header">
+            <div>
+              <h2 id="first-setup-heading" className="card-title">
+                Set Up Your Starting Accounts
+              </h2>
+              <p className="card-description">
+                Add your existing bank, cash, mobile money, or savings accounts with
+                their opening balances (not counted as income).
+              </p>
+            </div>
+            <Link to="/setup" className="btn btn-primary">
+              Start Account Setup
+            </Link>
+          </div>
+        </section>
+      )}
+
       <section className="summary-strip" aria-label="Account balances">
         <div className="summary-card">
           <div className="meta-label">Available Balance</div>
@@ -156,19 +191,27 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="summary-strip" aria-label="Cash flow overview">
+      <section className="summary-grid-4" aria-label="Cash flow overview">
         <div className="summary-card">
-          <div className="meta-label">Money Spent Today</div>
-          <div className="summary-amount amount-expense">
-            {loading ? '—' : formatCurrency(spentToday)}
+          <div className="meta-label">Today&apos;s Income</div>
+          <div className="summary-amount amount-income">
+            {loading ? '—' : formatCurrency(incomeToday)}
           </div>
-          <div className="tx-desc">Today&apos;s expenses</div>
+          <div className="tx-desc">New income today</div>
         </div>
 
         <div className="summary-card">
-          <div className="meta-label">Money Spent This Month</div>
+          <div className="meta-label">Today&apos;s Expenses</div>
           <div className="summary-amount amount-expense">
-            {loading ? '—' : formatCurrency(spentThisMonth)}
+            {loading ? '—' : formatCurrency(spentToday)}
+          </div>
+          <div className="tx-desc">Spent today</div>
+        </div>
+
+        <div className="summary-card">
+          <div className="meta-label">This Month&apos;s Income</div>
+          <div className="summary-amount amount-income">
+            {loading ? '—' : formatCurrency(incomeThisMonth)}
           </div>
           <div className="tx-desc">
             {analytics?.selectedMonthLabel || 'Current month'}
@@ -176,9 +219,9 @@ export function HomePage() {
         </div>
 
         <div className="summary-card">
-          <div className="meta-label">Income This Month</div>
-          <div className="summary-amount amount-income">
-            {loading ? '—' : formatCurrency(incomeThisMonth)}
+          <div className="meta-label">This Month&apos;s Expenses</div>
+          <div className="summary-amount amount-expense">
+            {loading ? '—' : formatCurrency(spentThisMonth)}
           </div>
           <div className="tx-desc">
             {analytics?.selectedMonthLabel || 'Current month'}
