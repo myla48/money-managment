@@ -23,7 +23,9 @@ const TYPE_LABEL = Object.fromEntries(
 
 export function AccountsPage() {
   const [accounts, setAccounts] = useState([]);
-  const [totalBalance, setTotalBalance] = useState('0.00');
+  const [availableBalance, setAvailableBalance] = useState('0.00');
+  const [savingsBalance, setSavingsBalance] = useState('0.00');
+  const [totalMoney, setTotalMoney] = useState('0.00');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -40,7 +42,9 @@ export function AccountsPage() {
     try {
       const data = await fetchAccounts({ includeArchived });
       setAccounts(data.accounts ?? []);
-      setTotalBalance(data.totalBalance ?? '0.00');
+      setAvailableBalance(data.availableBalance ?? '0.00');
+      setSavingsBalance(data.savingsBalance ?? '0.00');
+      setTotalMoney(data.totalMoney ?? data.totalBalance ?? '0.00');
     } catch (err) {
       setError(err.message || 'Failed to load accounts.');
     } finally {
@@ -99,13 +103,54 @@ export function AccountsPage() {
     }
   }
 
+  const everydayAccounts = accounts.filter((a) => a.type !== 'SAVINGS');
+  const savingsAccounts = accounts.filter((a) => a.type === 'SAVINGS');
+
+  function renderAccountRow(acc) {
+    return (
+      <li className="phase-item" key={acc.id}>
+        <div>
+          <div className="account-title-row">
+            <strong>{acc.name}</strong>
+            <span className="nav-badge">
+              {TYPE_LABEL[acc.type] ?? acc.type}
+            </span>
+            {acc.isArchived && <span className="nav-badge">Archived</span>}
+          </div>
+          <div>
+            <span>
+              Current: <strong>{formatCurrency(acc.balance)}</strong> ·
+              Initial: {formatCurrency(acc.initialBalance)}
+            </span>
+          </div>
+        </div>
+        <div className="action-row">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => handleToggleArchive(acc)}
+          >
+            {acc.isArchived ? 'Restore' : 'Archive'}
+          </button>
+          <button
+            type="button"
+            className="btn-danger"
+            onClick={() => handleDelete(acc)}
+          >
+            Delete
+          </button>
+        </div>
+      </li>
+    );
+  }
+
   return (
     <>
       <PageBanner
         imageUrl={PAGE_IMAGES.accounts}
         eyebrow="My Accounts"
-        title={formatCurrency(totalBalance)}
-        subtitle="Active net balance across your cash, bank, mobile money, and savings accounts."
+        title={formatCurrency(availableBalance)}
+        subtitle="Available everyday balance across cash, regular bank, and mobile money accounts."
         headingId="accounts-summary-heading"
         action={
           <label className="checkbox-inline banner-checkbox">
@@ -118,6 +163,26 @@ export function AccountsPage() {
           </label>
         }
       />
+
+      <section className="summary-strip" aria-label="Account balance totals">
+        <div className="summary-card">
+          <div className="meta-label">Available Balance</div>
+          <div className="summary-amount">{formatCurrency(availableBalance)}</div>
+          <div className="tx-desc">Everyday spending accounts</div>
+        </div>
+        <div className="summary-card">
+          <div className="meta-label">Total Savings</div>
+          <div className="summary-amount amount-income">
+            {formatCurrency(savingsBalance)}
+          </div>
+          <div className="tx-desc">Separate savings accounts</div>
+        </div>
+        <div className="summary-card">
+          <div className="meta-label">Total Money</div>
+          <div className="summary-amount">{formatCurrency(totalMoney)}</div>
+          <div className="tx-desc">All active accounts combined</div>
+        </div>
+      </section>
 
       <div className="card-grid">
         <section className="card" aria-labelledby="add-account-heading">
@@ -222,43 +287,29 @@ export function AccountsPage() {
               No accounts yet. Create your first account to start recording transactions.
             </p>
           ) : (
-            <ul className="phase-list">
-              {accounts.map((acc) => (
-                <li className="phase-item" key={acc.id}>
-                  <div>
-                    <div className="account-title-row">
-                      <strong>{acc.name}</strong>
-                      <span className="nav-badge">
-                        {TYPE_LABEL[acc.type] ?? acc.type}
-                      </span>
-                      {acc.isArchived && <span className="nav-badge">Archived</span>}
-                    </div>
-                    <div>
-                      <span>
-                        Current: <strong>{formatCurrency(acc.balance)}</strong> ·
-                        Initial: {formatCurrency(acc.initialBalance)}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="action-row">
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      onClick={() => handleToggleArchive(acc)}
-                    >
-                      {acc.isArchived ? 'Restore' : 'Archive'}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-danger"
-                      onClick={() => handleDelete(acc)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div className="goal-list">
+              <div>
+                <h4 className="meta-label">Everyday Accounts ({everydayAccounts.length})</h4>
+                {everydayAccounts.length === 0 ? (
+                  <p className="tx-desc">No everyday accounts yet.</p>
+                ) : (
+                  <ul className="phase-list">
+                    {everydayAccounts.map(renderAccountRow)}
+                  </ul>
+                )}
+              </div>
+
+              <div>
+                <h4 className="meta-label">Savings Accounts ({savingsAccounts.length})</h4>
+                {savingsAccounts.length === 0 ? (
+                  <p className="tx-desc">No savings accounts yet.</p>
+                ) : (
+                  <ul className="phase-list">
+                    {savingsAccounts.map(renderAccountRow)}
+                  </ul>
+                )}
+              </div>
+            </div>
           )}
         </section>
       </div>
