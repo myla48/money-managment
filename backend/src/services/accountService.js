@@ -33,7 +33,13 @@ export async function listAccountsWithBalances(userId, { includeArchived = false
   });
 
   if (accounts.length === 0) {
-    return { accounts: [], totalBalance: '0.00' };
+    return {
+      accounts: [],
+      availableBalance: '0.00',
+      savingsBalance: '0.00',
+      totalMoney: '0.00',
+      totalBalance: '0.00',
+    };
   }
 
   const accountIds = accounts.map((a) => a.id);
@@ -85,7 +91,8 @@ export async function listAccountsWithBalances(userId, { includeArchived = false
     deltaByAccountId.set(group.transferAccountId, current + amountCents);
   }
 
-  let totalActiveCents = 0;
+  let availableActiveCents = 0;
+  let savingsActiveCents = 0;
 
   const enriched = accounts.map((account) => {
     const initialCents = decimalToCents(account.initialBalance);
@@ -93,18 +100,28 @@ export async function listAccountsWithBalances(userId, { includeArchived = false
     const balanceCents = initialCents + deltaCents;
 
     if (!account.isArchived) {
-      totalActiveCents += balanceCents;
+      if (account.type === 'SAVINGS') {
+        savingsActiveCents += balanceCents;
+      } else {
+        availableActiveCents += balanceCents;
+      }
     }
 
     return {
       ...account,
+      isSavingsAccount: account.type === 'SAVINGS',
       initialBalance: centsToDecimalString(initialCents),
       balance: centsToDecimalString(balanceCents),
     };
   });
 
+  const totalActiveCents = availableActiveCents + savingsActiveCents;
+
   return {
     accounts: enriched,
+    availableBalance: centsToDecimalString(availableActiveCents),
+    savingsBalance: centsToDecimalString(savingsActiveCents),
+    totalMoney: centsToDecimalString(totalActiveCents),
     totalBalance: centsToDecimalString(totalActiveCents),
   };
 }

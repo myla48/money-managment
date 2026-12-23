@@ -364,6 +364,14 @@ export async function getAnalyticsOverview(userId, monthParam) {
           prevSummary.savingsDepositCents,
         ),
       },
+      savingsWithdrawals: {
+        current: centsToDecimalString(currentSummary.savingsWithdrawalCents),
+        previous: centsToDecimalString(prevSummary.savingsWithdrawalCents),
+        delta: buildDelta(
+          currentSummary.savingsWithdrawalCents,
+          prevSummary.savingsWithdrawalCents,
+        ),
+      },
     },
     categoryBreakdown,
     trend,
