@@ -34,6 +34,7 @@ export function AddTransactionPage() {
   const [accountId, setAccountId] = useState('');
   const [transferAccountId, setTransferAccountId] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [customDetail, setCustomDetail] = useState('');
   const [savingsGoalId, setSavingsGoalId] = useState('');
   const [occurredAt, setOccurredAt] = useState(() =>
     new Date().toISOString().slice(0, 10),
@@ -88,6 +89,15 @@ export function AddTransactionPage() {
     () => categories.filter((c) => c.type === type),
     [categories, type],
   );
+
+  const selectedCategory = useMemo(
+    () => matchingCategories.find((c) => c.id === categoryId) || null,
+    [matchingCategories, categoryId],
+  );
+
+  const isOtherCategory =
+    selectedCategory?.name === 'Other Expense' ||
+    selectedCategory?.name === 'Other Income';
 
   useEffect(() => {
     if (type === 'INCOME' || type === 'EXPENSE') {
@@ -154,17 +164,31 @@ export function AddTransactionPage() {
           setSubmitting(false);
           return;
         }
+        if (isOtherCategory && !customDetail.trim()) {
+          setError(
+            `Please specify what this ${type === 'EXPENSE' ? 'expense' : 'income'} is for.`,
+          );
+          setSubmitting(false);
+          return;
+        }
+        const combinedDescription = isOtherCategory
+          ? description.trim()
+            ? `${customDetail.trim()} — ${description.trim()}`
+            : customDetail.trim()
+          : description.trim() || undefined;
+
         await createTransaction({
           type,
           accountId,
           categoryId,
           amount: amount.trim(),
           occurredAt: dateIso,
-          description: description.trim() || undefined,
+          description: combinedDescription,
         });
       }
 
       setAmount('');
+      setCustomDetail('');
       setDescription('');
       setSuccess('Transaction saved.');
       setTimeout(() => navigate('/'), 600);
@@ -300,7 +324,10 @@ export function AddTransactionPage() {
                 id="entry-category"
                 className="form-input"
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
+                onChange={(e) => {
+                  setCategoryId(e.target.value);
+                  setCustomDetail('');
+                }}
               >
                 {matchingCategories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -366,6 +393,27 @@ export function AddTransactionPage() {
             onChange={(e) => setDescription(e.target.value)}
           />
         </div>
+
+        {isCategoryType && isOtherCategory && (
+          <div className="form-field">
+            <label htmlFor="entry-other-detail" className="form-label">
+              What is this {type === 'EXPENSE' ? 'expense' : 'income'} for?
+            </label>
+            <input
+              id="entry-other-detail"
+              type="text"
+              className="form-input"
+              placeholder={
+                type === 'EXPENSE'
+                  ? 'e.g. Gift, Haircut, Home repair'
+                  : 'e.g. Bonus, Refund, Side gig'
+              }
+              value={customDetail}
+              onChange={(e) => setCustomDetail(e.target.value)}
+              required
+            />
+          </div>
+        )}
 
         <div>
           <button
