@@ -14,6 +14,8 @@ const DEFAULT_CATEGORIES = [
   { name: 'Rent & Housing', type: 'EXPENSE', color: '#dc2626', icon: 'home' },
   { name: 'Utilities & Telecom', type: 'EXPENSE', color: '#ca8a04', icon: 'zap' },
   { name: 'Healthcare', type: 'EXPENSE', color: '#e11d48', icon: 'heart-pulse' },
+  { name: 'Clothing', type: 'EXPENSE', color: '#7c3aed', icon: 'shirt' },
+  { name: 'Asrat Bekurat', type: 'EXPENSE', color: '#0f766e', icon: 'heart-handshake' },
   { name: 'Other Expense', type: 'EXPENSE', color: '#64748b', icon: 'tag' },
 ];
 

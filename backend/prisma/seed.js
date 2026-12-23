@@ -18,6 +18,8 @@ const DEFAULT_EXPENSE_CATEGORIES = [
   { name: 'Healthcare', color: '#e11d48', icon: 'heart-pulse' },
   { name: 'Education', color: '#4f46e5', icon: 'book-open' },
   { name: 'Entertainment', color: '#c026d3', icon: 'film' },
+  { name: 'Clothing', color: '#7c3aed', icon: 'shirt' },
+  { name: 'Asrat Bekurat', color: '#0f766e', icon: 'heart-handshake' },
   { name: 'Other Expense', color: '#64748b', icon: 'tag' },
 ];
 
