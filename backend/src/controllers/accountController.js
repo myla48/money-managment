@@ -2,6 +2,7 @@ import {
   createAccount,
   deleteAccount,
   listAccountsWithBalances,
+  setupInitialAccounts,
   updateAccount,
 } from '../services/accountService.js';
 
@@ -37,6 +38,18 @@ export async function removeAccount(req, res, next) {
   try {
     await deleteAccount(req.user.id, req.params.id);
     res.status(200).json({ message: 'Account deleted.' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function postSetupAccounts(req, res, next) {
+  try {
+    const result = await setupInitialAccounts(
+      req.user.id,
+      req.body?.accounts ?? [],
+    );
+    res.status(201).json(result);
   } catch (error) {
     next(error);
   }
