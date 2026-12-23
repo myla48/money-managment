@@ -6,6 +6,7 @@ import { AccountsPage } from './pages/AccountsPage.jsx';
 import { AddTransactionPage } from './pages/AddTransactionPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { IncomePage } from './pages/IncomePage.jsx';
+import { LoansPage } from './pages/LoansPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { MonthlySpendingPage } from './pages/MonthlySpendingPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
@@ -72,6 +73,7 @@ export default function App() {
       <Route path="/accounts" element={<ProtectedPage><AccountsPage /></ProtectedPage>} />
       <Route path="/setup" element={<ProtectedPage><SetupAccountsPage /></ProtectedPage>} />
       <Route path="/savings" element={<ProtectedPage><SavingsPage /></ProtectedPage>} />
+      <Route path="/loans" element={<ProtectedPage><LoansPage /></ProtectedPage>} />
       <Route path="/reports" element={<ProtectedPage><ReportsPage /></ProtectedPage>} />
       <Route path="/settings" element={<ProtectedPage><SettingsPage /></ProtectedPage>} />
       <Route path="/transactions" element={<ProtectedPage><TransactionsPage /></ProtectedPage>} />
