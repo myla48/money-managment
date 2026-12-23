@@ -1,6 +1,7 @@
 import { env } from '../config/env.js';
 import { prisma } from '../models/prisma.js';
 import { centsToDecimalString, decimalToCents } from '../utils/money.js';
+import { listLoans } from './loanService.js';
 
 const ADDIS_OFFSET_MS = 3 * 60 * 60 * 1000;
 const MONTH_PARAM_REGEX = /^(\d{4})-(\d{2})$/;
@@ -216,20 +217,30 @@ export async function getAnalyticsOverview(userId, monthParam) {
   const windowStart = getAddisMonthBounds(sixMonthsStart.year, sixMonthsStart.month).start;
   const windowEnd = getAddisMonthBounds(target.year, target.month).end;
 
-  const transactions = await prisma.transaction.findMany({
-    where: {
-      userId,
-      occurredAt: { gte: windowStart, lt: windowEnd },
-      type: {
-        in: ['INCOME', 'EXPENSE', 'SAVINGS_DEPOSIT', 'SAVINGS_WITHDRAWAL'],
+  const [transactions, loanOverview] = await Promise.all([
+    prisma.transaction.findMany({
+      where: {
+        userId,
+        occurredAt: { gte: windowStart, lt: windowEnd },
+        type: {
+          in: [
+            'INCOME',
+            'EXPENSE',
+            'SAVINGS_DEPOSIT',
+            'SAVINGS_WITHDRAWAL',
+            'LOAN_REPAYMENT_RECEIVED',
+            'DEBT_REPAYMENT_PAID',
+          ],
+        },
       },
-    },
-    include: {
-      account: { select: { id: true, name: true } },
-      category: { select: { id: true, name: true, color: true } },
-    },
-    orderBy: { occurredAt: 'asc' },
-  });
+      include: {
+        account: { select: { id: true, name: true } },
+        category: { select: { id: true, name: true, color: true } },
+      },
+      orderBy: { occurredAt: 'asc' },
+    }),
+    listLoans(userId),
+  ]);
 
   const currentBounds = getAddisMonthBounds(target.year, target.month, elapsedDays);
   const prevBounds = getAddisMonthBounds(prev.year, prev.month, elapsedDays);
@@ -325,6 +336,16 @@ export async function getAnalyticsOverview(userId, monthParam) {
       category: t.category,
     }));
 
+  let recoveredThisMonthCents = 0;
+  let repaidThisMonthCents = 0;
+  for (const tx of currentTxs) {
+    if (tx.type === 'LOAN_REPAYMENT_RECEIVED') {
+      recoveredThisMonthCents += decimalToCents(tx.amount);
+    } else if (tx.type === 'DEBT_REPAYMENT_PAID') {
+      repaidThisMonthCents += decimalToCents(tx.amount);
+    }
+  }
+
   return {
     selectedMonth: formatMonthKey(target.year, target.month),
     selectedMonthLabel: monthLabel,
@@ -337,6 +358,16 @@ export async function getAnalyticsOverview(userId, monthParam) {
       to: new Date(currentBounds.end.getTime() - 1).toISOString(),
     },
     recentExpenses,
+    loans: {
+      outstandingLent: loanOverview.summary.totalLentOutstanding,
+      outstandingBorrowed: loanOverview.summary.totalBorrowedOutstanding,
+      recoveredThisMonth: centsToDecimalString(recoveredThisMonthCents),
+      repaidThisMonth: centsToDecimalString(repaidThisMonthCents),
+      overdueCount: loanOverview.summary.overdueCount,
+      upcomingCount: loanOverview.summary.upcomingCount,
+      overdueLoans: loanOverview.overdueLoans,
+      upcomingRepayments: loanOverview.upcomingRepayments,
+    },
     comparison: {
       income: {
         current: centsToDecimalString(currentSummary.incomeCents),
