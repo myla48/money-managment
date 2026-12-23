@@ -61,7 +61,9 @@ export function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [totalBalance, setTotalBalance] = useState('0.00');
+  const [availableBalance, setAvailableBalance] = useState('0.00');
+  const [savingsBalance, setSavingsBalance] = useState('0.00');
+  const [totalMoney, setTotalMoney] = useState('0.00');
   const [spentToday, setSpentToday] = useState('0.00');
   const [spentThisMonth, setSpentThisMonth] = useState('0.00');
   const [incomeThisMonth, setIncomeThisMonth] = useState('0.00');
@@ -85,7 +87,9 @@ export function HomePage() {
         fetchAnalyticsOverview(),
       ]);
 
-      setTotalBalance(accountsRes.totalBalance ?? '0.00');
+      setAvailableBalance(accountsRes.availableBalance ?? '0.00');
+      setSavingsBalance(accountsRes.savingsBalance ?? '0.00');
+      setTotalMoney(accountsRes.totalMoney ?? accountsRes.totalBalance ?? '0.00');
       setSpentToday(todayRes.summary?.totalExpense ?? '0.00');
       setSpentThisMonth(analyticsRes.comparison?.expense?.current ?? '0.00');
       setIncomeThisMonth(analyticsRes.comparison?.income?.current ?? '0.00');
@@ -126,15 +130,33 @@ export function HomePage() {
         </div>
       )}
 
-      <section className="summary-grid-4" aria-label="Money overview">
+      <section className="summary-strip" aria-label="Account balances">
         <div className="summary-card">
-          <div className="meta-label">Total Balance</div>
+          <div className="meta-label">Available Balance</div>
           <div className="summary-amount">
-            {loading ? '—' : formatCurrency(totalBalance)}
+            {loading ? '—' : formatCurrency(availableBalance)}
           </div>
-          <div className="tx-desc">Across active accounts</div>
+          <div className="tx-desc">Cash, regular bank & mobile money</div>
         </div>
 
+        <div className="summary-card">
+          <div className="meta-label">Total Savings</div>
+          <div className="summary-amount amount-income">
+            {loading ? '—' : formatCurrency(savingsBalance)}
+          </div>
+          <div className="tx-desc">Savings accounts</div>
+        </div>
+
+        <div className="summary-card">
+          <div className="meta-label">Total Money</div>
+          <div className="summary-amount">
+            {loading ? '—' : formatCurrency(totalMoney)}
+          </div>
+          <div className="tx-desc">All active accounts combined</div>
+        </div>
+      </section>
+
+      <section className="summary-strip" aria-label="Cash flow overview">
         <div className="summary-card">
           <div className="meta-label">Money Spent Today</div>
           <div className="summary-amount amount-expense">
