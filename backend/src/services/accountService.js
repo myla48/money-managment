@@ -238,3 +238,68 @@ export async function deleteAccount(userId, accountId) {
 
   await prisma.account.delete({ where: { id: accountId } });
 }
+
+export async function setupInitialAccounts(userId, items) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw createHttpError(400, 'Please add at least one account to set up.');
+  }
+
+  const seenNames = new Set();
+  const prepared = items.map((item, idx) => {
+    const trimmedName = typeof item?.name === 'string' ? item.name.trim() : '';
+    if (!trimmedName || trimmedName.length < 2) {
+      throw createHttpError(
+        400,
+        `Account #${idx + 1} name must be at least 2 characters.`,
+      );
+    }
+
+    const lower = trimmedName.toLowerCase();
+    if (seenNames.has(lower)) {
+      throw createHttpError(
+        400,
+        `Duplicate account name "${trimmedName}" in setup list.`,
+      );
+    }
+    seenNames.add(lower);
+
+    const type = item?.type || 'CASH';
+    if (!VALID_ACCOUNT_TYPES.has(type)) {
+      throw createHttpError(400, `Invalid account type for "${trimmedName}".`);
+    }
+
+    const initialCents = parseAmountToCents(item?.initialBalance ?? '0', {
+      allowZero: true,
+      fieldName: `${trimmedName} opening balance`,
+    });
+
+    return {
+      userId,
+      name: trimmedName,
+      type,
+      initialBalance: centsToDecimalString(initialCents),
+      currency: 'ETB',
+    };
+  });
+
+  const existingAccounts = await prisma.account.findMany({
+    where: {
+      userId,
+      name: { in: prepared.map((p) => p.name) },
+    },
+    select: { name: true },
+  });
+
+  if (existingAccounts.length > 0) {
+    throw createHttpError(
+      409,
+      `Account "${existingAccounts[0].name}" already exists.`,
+    );
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.account.createMany({ data: prepared });
+  });
+
+  return listAccountsWithBalances(userId);
+}
