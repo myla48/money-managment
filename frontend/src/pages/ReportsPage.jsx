@@ -300,6 +300,52 @@ export function ReportsPage() {
               </div>
             </section>
 
+            <section className="card" aria-labelledby="loans-report-heading">
+              <div className="card-header">
+                <div>
+                  <h2 id="loans-report-heading" className="card-title">
+                    Loans &amp; Debts Summary
+                  </h2>
+                  <p className="card-description">
+                    Tracked separately from everyday income and expenses.
+                  </p>
+                </div>
+                <Link to="/loans" className="text-link">
+                  Open Loans &amp; Debts →
+                </Link>
+              </div>
+              <div className="summary-grid-4">
+                <div className="summary-card">
+                  <div className="meta-label">Outstanding Lent</div>
+                  <div className="summary-amount amount-income">
+                    {formatCurrency(data.loans?.outstandingLent ?? '0.00')}
+                  </div>
+                </div>
+                <div className="summary-card">
+                  <div className="meta-label">Outstanding Borrowed</div>
+                  <div className="summary-amount amount-expense">
+                    {formatCurrency(data.loans?.outstandingBorrowed ?? '0.00')}
+                  </div>
+                </div>
+                <div className="summary-card">
+                  <div className="meta-label">Recovered ({data.selectedMonthLabel})</div>
+                  <div className="summary-amount amount-income">
+                    {formatCurrency(data.loans?.recoveredThisMonth ?? '0.00')}
+                  </div>
+                </div>
+                <div className="summary-card">
+                  <div className="meta-label">Repaid ({data.selectedMonthLabel})</div>
+                  <div className="summary-amount amount-expense">
+                    {formatCurrency(data.loans?.repaidThisMonth ?? '0.00')}
+                  </div>
+                </div>
+              </div>
+              <p className="tx-desc">
+                Upcoming repayments (14 days): {data.loans?.upcomingCount ?? 0} ·
+                Overdue: {data.loans?.overdueCount ?? 0}
+              </p>
+            </section>
+
             <section className="card" aria-labelledby="comparison-chart-heading">
               <div>
                 <h2 id="comparison-chart-heading" className="card-title">
