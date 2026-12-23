@@ -74,6 +74,13 @@ export function createAccount(payload) {
   });
 }
 
+export function setupAccounts(accounts) {
+  return apiFetch('/accounts/setup', {
+    method: 'POST',
+    body: JSON.stringify({ accounts }),
+  });
+}
+
 export function updateAccount(id, payload) {
   return apiFetch(`/accounts/${id}`, {
     method: 'PATCH',
