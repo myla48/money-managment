@@ -284,6 +284,19 @@ export function ReportsPage() {
                     {formatCurrency(income?.current ?? '0.00')}
                   </div>
                 </div>
+                <div
+                  className="summary-card"
+                  title="Savings goal deposits and withdrawals are tracked separately from everyday income and expenses"
+                >
+                  <div className="meta-label">Savings Activity ({data.selectedMonthLabel})</div>
+                  <div className="summary-amount">
+                    {formatCurrency(data.comparison?.savingsDeposits?.current ?? '0.00')}
+                  </div>
+                  <div className="tx-desc">
+                    Deposits · Withdrawals:{' '}
+                    {formatCurrency(data.comparison?.savingsWithdrawals?.current ?? '0.00')}
+                  </div>
+                </div>
               </div>
             </section>
 
