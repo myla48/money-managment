@@ -12,6 +12,10 @@ const ALL_TRANSACTION_TYPES = new Set([
   'TRANSFER',
   'SAVINGS_DEPOSIT',
   'SAVINGS_WITHDRAWAL',
+  'LOAN_GIVEN',
+  'LOAN_REPAYMENT_RECEIVED',
+  'LOAN_BORROWED',
+  'DEBT_REPAYMENT_PAID',
 ]);
 
 function createHttpError(statusCode, message) {
@@ -262,6 +266,18 @@ export async function deleteTransaction(userId, transactionId) {
     throw createHttpError(
       409,
       'Savings transactions must be managed from the Savings page.',
+    );
+  }
+
+  if (
+    existing.type === 'LOAN_GIVEN' ||
+    existing.type === 'LOAN_REPAYMENT_RECEIVED' ||
+    existing.type === 'LOAN_BORROWED' ||
+    existing.type === 'DEBT_REPAYMENT_PAID'
+  ) {
+    throw createHttpError(
+      409,
+      'Loan and debt transactions must be managed from the Loans & Debts page.',
     );
   }
 

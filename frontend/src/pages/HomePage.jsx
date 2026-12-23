@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   fetchAccounts,
   fetchAnalyticsOverview,
+  fetchLoans,
   fetchTransactions,
 } from '../api/client.js';
 import { PageBanner } from '../components/layout/PageBanner.jsx';
@@ -71,6 +72,7 @@ export function HomePage() {
   const [incomeThisMonth, setIncomeThisMonth] = useState('0.00');
   const [recentTransactions, setRecentTransactions] = useState([]);
   const [analytics, setAnalytics] = useState(null);
+  const [loansData, setLoansData] = useState(null);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -83,6 +85,7 @@ export function HomePage() {
         todayIncomeRes,
         recentRes,
         analyticsRes,
+        loansRes,
       ] = await Promise.all([
         fetchAccounts({ includeArchived: true }),
         fetchTransactions({
@@ -99,6 +102,7 @@ export function HomePage() {
         }),
         fetchTransactions({ limit: 5 }),
         fetchAnalyticsOverview(),
+        fetchLoans(),
       ]);
 
       setHasAccounts((accountsRes.accounts ?? []).length > 0);
@@ -111,6 +115,7 @@ export function HomePage() {
       setIncomeThisMonth(analyticsRes.comparison?.income?.current ?? '0.00');
       setRecentTransactions(recentRes.transactions ?? []);
       setAnalytics(analyticsRes);
+      setLoansData(loansRes);
     } catch (err) {
       setError(err.message || 'Unable to load your financial overview.');
     } finally {
@@ -245,6 +250,60 @@ export function HomePage() {
         </section>
       )}
 
+      {!loading && loansData && (
+        <section className="card" aria-labelledby="loans-dash-heading">
+          <div className="card-header">
+            <div>
+              <h2 id="loans-dash-heading" className="card-title">
+                Loans &amp; Debts
+              </h2>
+              <p className="card-description">
+                Upcoming repayments and overdue balances.
+              </p>
+            </div>
+            <Link to="/loans" className="text-link">
+              Manage loans &amp; debts →
+            </Link>
+          </div>
+          <div className="summary-grid-4">
+            <div className="summary-card">
+              <div className="meta-label">People Owe Me</div>
+              <div className="summary-amount amount-income">
+                {formatCurrency(loansData.summary?.totalLentOutstanding ?? '0.00')}
+              </div>
+            </div>
+            <div className="summary-card">
+              <div className="meta-label">I Owe Others</div>
+              <div className="summary-amount amount-expense">
+                {formatCurrency(loansData.summary?.totalBorrowedOutstanding ?? '0.00')}
+              </div>
+            </div>
+            <div className="summary-card">
+              <div className="meta-label">Upcoming Repayments</div>
+              <div className="summary-amount">
+                {loansData.summary?.upcomingCount ?? 0}
+              </div>
+              <div className="tx-desc">
+                {loansData.upcomingRepayments?.[0]
+                  ? `Next: ${loansData.upcomingRepayments[0].personName} (${formatLocalDate(loansData.upcomingRepayments[0].dueDate)})`
+                  : 'None due soon'}
+              </div>
+            </div>
+            <div className="summary-card">
+              <div className="meta-label">Overdue Loans</div>
+              <div className="summary-amount amount-expense">
+                {loansData.summary?.overdueCount ?? 0}
+              </div>
+              <div className="tx-desc">
+                {loansData.overdueLoans?.[0]
+                  ? `Oldest: ${loansData.overdueLoans[0].personName}`
+                  : 'No overdue loans'}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="card" aria-labelledby="recent-tx-heading">
         <div className="card-header">
           <div>
@@ -284,7 +343,7 @@ export function HomePage() {
                           ? 'Savings Deposit'
                           : tx.type === 'SAVINGS_WITHDRAWAL'
                             ? 'Savings Withdrawal'
-                            : tx.type)}
+                            : tx.description || tx.type)}
                   </div>
                   <div className="tx-desc">
                     {formatLocalDate(tx.occurredAt)} · {tx.account?.name}

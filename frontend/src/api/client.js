@@ -173,4 +173,29 @@ export function fetchAnalyticsOverview(month) {
   return apiFetch(`/analytics/overview${query}`);
 }
 
+export function fetchLoans(direction) {
+  const query = direction ? `?direction=${encodeURIComponent(direction)}` : '';
+  return apiFetch(`/loans${query}`);
+}
+
+export function createLoan(payload) {
+  return apiFetch('/loans', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function recordLoanRepayment(loanId, payload) {
+  return apiFetch(`/loans/${loanId}/repayments`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteLoan(loanId) {
+  return apiFetch(`/loans/${loanId}`, {
+    method: 'DELETE',
+  });
+}
+
 export { API_BASE_URL };
