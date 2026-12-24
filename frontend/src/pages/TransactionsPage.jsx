@@ -358,6 +358,8 @@ export function TransactionsPage() {
               <option value="INCOME">Income</option>
               <option value="EXPENSE">Expense</option>
               <option value="TRANSFER">Transfer</option>
+              <option value="BANK_DEPOSIT">Bank Deposit</option>
+              <option value="BANK_WITHDRAWAL">Bank Withdrawal</option>
             </select>
             <select
               aria-label="Filter by account"
@@ -415,25 +417,42 @@ export function TransactionsPage() {
                     </td>
                     <td>
                       {tx.type === 'TRANSFER' && tx.transferAccount
-                        ? `${tx.account?.name} → ${tx.transferAccount.name}`
-                        : tx.account?.name}
+                        ? `${tx.account?.bank?.name ? `${tx.account.bank.name} — ` : ''}${tx.account?.name} → ${tx.transferAccount?.bank?.name ? `${tx.transferAccount.bank.name} — ` : ''}${tx.transferAccount.name}`
+                        : `${tx.account?.bank?.name ? `${tx.account.bank.name} — ` : ''}${tx.account?.name}`}
                     </td>
                     <td>
-                      <div>{tx.category?.name || (tx.type === 'TRANSFER' ? 'Internal Transfer' : '—')}</div>
-                      {tx.description && (
-                        <div className="tx-desc">{tx.description}</div>
+                      <div>
+                        {tx.category?.name ||
+                          (tx.type === 'TRANSFER'
+                            ? 'Internal Transfer'
+                            : tx.type === 'BANK_DEPOSIT'
+                              ? 'Bank Deposit'
+                              : tx.type === 'BANK_WITHDRAWAL'
+                                ? 'Bank Withdrawal'
+                                : '—')}
+                      </div>
+                      {(tx.description || tx.referenceNumber) && (
+                        <div className="tx-desc">
+                          {tx.description}
+                          {tx.description && tx.referenceNumber ? ' · ' : ''}
+                          {tx.referenceNumber ? `Ref: ${tx.referenceNumber}` : ''}
+                        </div>
                       )}
                     </td>
                     <td
                       className={
-                        tx.type === 'INCOME'
+                        tx.type === 'INCOME' || tx.type === 'BANK_DEPOSIT'
                           ? 'amount-income'
-                          : tx.type === 'EXPENSE'
+                          : tx.type === 'EXPENSE' || tx.type === 'BANK_WITHDRAWAL'
                             ? 'amount-expense'
                             : ''
                       }
                     >
-                      {tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : ''}
+                      {tx.type === 'INCOME' || tx.type === 'BANK_DEPOSIT'
+                        ? '+'
+                        : tx.type === 'EXPENSE' || tx.type === 'BANK_WITHDRAWAL'
+                          ? '-'
+                          : ''}
                       {formatCurrency(tx.amount)}
                     </td>
                     <td>
