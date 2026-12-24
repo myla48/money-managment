@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { label: 'Monthly Spending', to: '/monthly', icon: 'calendar' },
   { label: 'Income', to: '/income', icon: 'arrow-down' },
   { label: 'My Accounts', to: '/accounts', icon: 'wallet' },
+  { label: 'Banks', to: '/banks', icon: 'bank' },
   { label: 'Savings', to: '/savings', icon: 'shield' },
   { label: 'Loans & Debts', to: '/loans', icon: 'scale' },
   { label: 'Reports', to: '/reports', icon: 'file' },
@@ -22,6 +23,7 @@ const ROUTE_TITLES = {
   '/monthly': 'Monthly Spending',
   '/income': 'Income',
   '/accounts': 'My Accounts',
+  '/banks': 'Banks',
   '/savings': 'Savings',
   '/loans': 'Loans & Debts',
   '/reports': 'Reports',
@@ -81,6 +83,12 @@ function NavIcon({ name }) {
         <svg {...props}>
           <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           <path d="M16 12h5" />
+        </svg>
+      );
+    case 'bank':
+      return (
+        <svg {...props}>
+          <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3 2 8v2h20V8z" />
         </svg>
       );
     case 'shield':
