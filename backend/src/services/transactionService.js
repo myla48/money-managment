@@ -4,6 +4,7 @@ import {
   decimalToCents,
   parseAmountToCents,
 } from '../utils/money.js';
+import { computeAccountBalanceCents } from './accountService.js';
 
 const PHASE4_TRANSACTION_TYPES = new Set(['INCOME', 'EXPENSE', 'TRANSFER']);
 const ALL_TRANSACTION_TYPES = new Set([
@@ -16,6 +17,8 @@ const ALL_TRANSACTION_TYPES = new Set([
   'LOAN_REPAYMENT_RECEIVED',
   'LOAN_BORROWED',
   'DEBT_REPAYMENT_PAID',
+  'BANK_DEPOSIT',
+  'BANK_WITHDRAWAL',
 ]);
 
 function createHttpError(statusCode, message) {
@@ -39,6 +42,26 @@ function serializeTransaction(tx) {
     amount: centsToDecimalString(decimalToCents(tx.amount)),
   };
 }
+
+const TX_INCLUDE = {
+  account: {
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      bank: { select: { id: true, name: true } },
+    },
+  },
+  transferAccount: {
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      bank: { select: { id: true, name: true } },
+    },
+  },
+  category: { select: { id: true, name: true, type: true, color: true } },
+};
 
 export async function listTransactions(userId, filters = {}) {
   const {
@@ -78,10 +101,20 @@ export async function listTransactions(userId, filters = {}) {
       : {}),
     ...(search && typeof search === 'string' && search.trim()
       ? {
-          description: {
-            contains: search.trim(),
-            mode: 'insensitive',
-          },
+          OR: [
+            {
+              description: {
+                contains: search.trim(),
+                mode: 'insensitive',
+              },
+            },
+            {
+              referenceNumber: {
+                contains: search.trim(),
+                mode: 'insensitive',
+              },
+            },
+          ],
         }
       : {}),
   };
@@ -92,11 +125,7 @@ export async function listTransactions(userId, filters = {}) {
   const [rows, totalCount, summaryGroups] = await Promise.all([
     prisma.transaction.findMany({
       where,
-      include: {
-        account: { select: { id: true, name: true, type: true } },
-        transferAccount: { select: { id: true, name: true, type: true } },
-        category: { select: { id: true, name: true, type: true, color: true } },
-      },
+      include: TX_INCLUDE,
       orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
       take: safeLimit,
       skip: safeOffset,
@@ -142,6 +171,7 @@ export async function createTransaction(userId, payload) {
     transferAccountId,
     categoryId,
     description,
+    referenceNumber,
     occurredAt,
   } = payload ?? {};
 
@@ -165,85 +195,132 @@ export async function createTransaction(userId, payload) {
     ? parseOptionalDate(occurredAt, 'Transaction date')
     : new Date();
 
-  const sourceAccount = await prisma.account.findFirst({
-    where: { id: accountId, userId },
-    select: { id: true, isArchived: true },
-  });
-
-  if (!sourceAccount) {
-    throw createHttpError(404, 'Account not found.');
-  }
-  if (sourceAccount.isArchived) {
-    throw createHttpError(400, 'Cannot record transactions on an archived account.');
-  }
-
-  let resolvedCategoryId = null;
-  let resolvedTransferAccountId = null;
-
-  if (type === 'TRANSFER') {
-    if (!transferAccountId || typeof transferAccountId !== 'string') {
-      throw createHttpError(400, 'Destination account is required for transfers.');
-    }
-    if (transferAccountId === accountId) {
-      throw createHttpError(400, 'Source and destination accounts must be different.');
-    }
-
-    const destAccount = await prisma.account.findFirst({
-      where: { id: transferAccountId, userId },
-      select: { id: true, isArchived: true },
-    });
-    if (!destAccount) {
-      throw createHttpError(404, 'Destination account not found.');
-    }
-    if (destAccount.isArchived) {
-      throw createHttpError(400, 'Cannot transfer to an archived account.');
-    }
-
-    resolvedTransferAccountId = destAccount.id;
-  } else {
-    if (!categoryId || typeof categoryId !== 'string') {
-      throw createHttpError(400, 'Category is required for income and expense entries.');
-    }
-
-    const category = await prisma.category.findFirst({
-      where: { id: categoryId, userId },
-      select: { id: true, type: true },
-    });
-
-    if (!category) {
-      throw createHttpError(404, 'Category not found.');
-    }
-    if (category.type !== type) {
-      throw createHttpError(
-        400,
-        `Selected category must be of type ${type}.`,
-      );
-    }
-
-    resolvedCategoryId = category.id;
-  }
-
   const trimmedDescription =
     typeof description === 'string' && description.trim()
       ? description.trim()
       : null;
 
-  const created = await prisma.transaction.create({
-    data: {
-      userId,
-      accountId: sourceAccount.id,
-      transferAccountId: resolvedTransferAccountId,
-      categoryId: resolvedCategoryId,
-      type,
-      amount: centsToDecimalString(amountCents),
-      description: trimmedDescription,
-      occurredAt: parsedDate,
-    },
-    include: {
-      account: { select: { id: true, name: true, type: true } },
-      transferAccount: { select: { id: true, name: true, type: true } },
-      category: { select: { id: true, name: true, type: true, color: true } },
-    },
+  const trimmedRef =
+    typeof referenceNumber === 'string' && referenceNumber.trim()
+      ? referenceNumber.trim()
+      : null;
+
+  const created = await prisma.$transaction(async (tx) => {
+    const sourceAccount = await tx.account.findFirst({
+      where: { id: accountId, userId },
+      select: {
+        id: true,
+        name: true,
+        isArchived: true,
+        initialBalance: true,
+        allowOverdraft: true,
+      },
+    });
+
+    if (!sourceAccount) {
+      throw createHttpError(404, 'Account not found.');
+    }
+    if (sourceAccount.isArchived) {
+      throw createHttpError(
+        400,
+        'Cannot record transactions on an archived account.',
+      );
+    }
+
+    if (trimmedRef) {
+      const dupRef = await tx.transaction.findFirst({
+        where: { userId, accountId: sourceAccount.id, referenceNumber: trimmedRef },
+        select: { id: true },
+      });
+      if (dupRef) {
+        throw createHttpError(
+          409,
+          `A transaction with reference "${trimmedRef}" already exists on this account.`,
+        );
+      }
+    }
+
+    let resolvedCategoryId = null;
+    let resolvedTransferAccountId = null;
+
+    if (type === 'TRANSFER') {
+      if (!transferAccountId || typeof transferAccountId !== 'string') {
+        throw createHttpError(400, 'Destination account is required for transfers.');
+      }
+      if (transferAccountId === accountId) {
+        throw createHttpError(
+          400,
+          'Source and destination accounts must be different.',
+        );
+      }
+
+      const destAccount = await tx.account.findFirst({
+        where: { id: transferAccountId, userId },
+        select: { id: true, isArchived: true },
+      });
+      if (!destAccount) {
+        throw createHttpError(404, 'Destination account not found.');
+      }
+      if (destAccount.isArchived) {
+        throw createHttpError(400, 'Cannot transfer to an archived account.');
+      }
+
+      if (!sourceAccount.allowOverdraft) {
+        const balanceCents = await computeAccountBalanceCents(
+          tx,
+          userId,
+          sourceAccount.id,
+          sourceAccount.initialBalance,
+        );
+        if (amountCents > balanceCents) {
+          throw createHttpError(
+            400,
+            `Insufficient balance in ${sourceAccount.name}. Available: ${centsToDecimalString(balanceCents)} ETB.`,
+          );
+        }
+      }
+
+      resolvedTransferAccountId = destAccount.id;
+    } else {
+      if (!categoryId || typeof categoryId !== 'string') {
+        throw createHttpError(
+          400,
+          'Category is required for income and expense entries.',
+        );
+      }
+
+      const category = await tx.category.findFirst({
+        where: { id: categoryId, userId },
+        select: { id: true, type: true },
+      });
+
+      if (!category) {
+        throw createHttpError(404, 'Category not found.');
+      }
+      if (category.type !== type) {
+        throw createHttpError(
+          400,
+          `Selected category must be of type ${type}.`,
+        );
+      }
+
+      resolvedCategoryId = category.id;
+    }
+
+    return tx.transaction.create({
+      data: {
+        userId,
+        accountId: sourceAccount.id,
+        transferAccountId: resolvedTransferAccountId,
+        categoryId: resolvedCategoryId,
+        type,
+        amount: centsToDecimalString(amountCents),
+        description: trimmedDescription,
+        referenceNumber: trimmedRef,
+        occurredAt: parsedDate,
+      },
+      include: TX_INCLUDE,
+    });
   });
 
   return serializeTransaction(created);
