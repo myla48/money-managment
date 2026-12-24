@@ -875,20 +875,22 @@ code {
 .auth-forest-page {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2rem 1rem;
   background-color: #153d32;
-  background-image: url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1920&q=80');
+  background-image: url('../assets/bg-image.png');
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
 }
 
 .auth-forest-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, rgba(14, 42, 34, 0.78) 0%, rgba(21, 61, 50, 0.68) 100%);
+  background: linear-gradient(160deg, rgba(14, 42, 34, 0.48) 0%, rgba(21, 61, 50, 0.36) 100%);
 }
 
 .auth-glass-card {
@@ -896,15 +898,27 @@ code {
   z-index: 1;
   width: 100%;
   max-width: 420px;
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color: rgba(255, 255, 255, 0.91);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #252d29;
-  border: 1px solid rgba(212, 221, 215, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: var(--radius-lg);
   padding: 2rem;
-  box-shadow: 0 20px 45px rgba(8, 25, 20, 0.35);
+  box-shadow: 0 20px 45px rgba(8, 25, 20, 0.28);
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
+}
+
+.auth-glass-card .brand-mark,
+.auth-glass-card .btn-primary {
+  background-color: #153d32;
+  color: #f7f8f4;
+}
+
+.auth-glass-card .btn-primary:hover {
+  background-color: #1d4f41;
 }
 
 .auth-glass-card .form-label {
@@ -912,13 +926,23 @@ code {
 }
 
 .auth-glass-card .form-input {
-  background-color: #f7f8f4;
+  background-color: rgba(247, 248, 244, 0.92);
   color: #252d29;
   border-color: #d4ddd7;
 }
 
-.auth-glass-card .card-description {
+.auth-glass-card .form-input:focus {
+  border-color: #153d32;
+  box-shadow: 0 0 0 3px rgba(21, 61, 50, 0.14);
+}
+
+.auth-glass-card .card-description,
+.auth-glass-card .auth-footer-text {
   color: #54615b;
+}
+
+.auth-glass-card .auth-footer-text a {
+  color: #153d32;
 }
 
 .auth-brand-header {
@@ -936,6 +960,16 @@ code {
 .auth-tagline {
   font-size: 0.82rem;
   color: #54615b;
+}
+
+@media (max-width: 600px) {
+  .auth-forest-page {
+    padding: 1.25rem 0.9rem;
+  }
+
+  .auth-glass-card {
+    padding: 1.5rem 1.25rem;
+  }
 }
 
 .sidebar-top {
