@@ -4,6 +4,7 @@ import { AppShell } from './components/layout/AppShell.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { AccountsPage } from './pages/AccountsPage.jsx';
 import { AddTransactionPage } from './pages/AddTransactionPage.jsx';
+import { BanksPage } from './pages/BanksPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { IncomePage } from './pages/IncomePage.jsx';
 import { LoansPage } from './pages/LoansPage.jsx';
@@ -71,6 +72,7 @@ export default function App() {
       <Route path="/monthly" element={<ProtectedPage><MonthlySpendingPage /></ProtectedPage>} />
       <Route path="/income" element={<ProtectedPage><IncomePage /></ProtectedPage>} />
       <Route path="/accounts" element={<ProtectedPage><AccountsPage /></ProtectedPage>} />
+      <Route path="/banks" element={<ProtectedPage><BanksPage /></ProtectedPage>} />
       <Route path="/setup" element={<ProtectedPage><SetupAccountsPage /></ProtectedPage>} />
       <Route path="/savings" element={<ProtectedPage><SavingsPage /></ProtectedPage>} />
       <Route path="/loans" element={<ProtectedPage><LoansPage /></ProtectedPage>} />
