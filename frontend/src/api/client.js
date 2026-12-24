@@ -198,4 +198,64 @@ export function deleteLoan(loanId) {
   });
 }
 
+export function fetchBankPresets() {
+  return apiFetch('/banks/presets');
+}
+
+export function fetchBanks({ includeArchived = false, search = '' } = {}) {
+  const params = new URLSearchParams();
+  if (includeArchived) params.set('includeArchived', 'true');
+  if (search && search.trim()) params.set('search', search.trim());
+  const qs = params.toString();
+  return apiFetch(`/banks${qs ? `?${qs}` : ''}`);
+}
+
+export function createBank(payload) {
+  return apiFetch('/banks', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateBank(id, payload) {
+  return apiFetch(`/banks/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteBank(id) {
+  return apiFetch(`/banks/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+export function addBankAccount(bankId, payload) {
+  return apiFetch(`/banks/${bankId}/accounts`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function depositToBankAccount(payload) {
+  return apiFetch('/banks/deposit', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function withdrawFromBankAccount(payload) {
+  return apiFetch('/banks/withdraw', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function transferBetweenAccounts(payload) {
+  return apiFetch('/banks/transfer', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export { API_BASE_URL };
