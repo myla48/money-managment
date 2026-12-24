@@ -90,22 +90,25 @@ async function main() {
   ];
 
   for (const acc of accounts) {
-    await prisma.account.upsert({
+    const existingAcc = await prisma.account.findFirst({
       where: {
-        userId_name: {
+        userId: user.id,
+        bankId: null,
+        name: acc.name,
+      },
+      select: { id: true },
+    });
+    if (!existingAcc) {
+      await prisma.account.create({
+        data: {
           userId: user.id,
           name: acc.name,
+          type: acc.type,
+          initialBalance: acc.initialBalance,
+          currency: 'ETB',
         },
-      },
-      update: {},
-      create: {
-        userId: user.id,
-        name: acc.name,
-        type: acc.type,
-        initialBalance: acc.initialBalance,
-        currency: 'ETB',
-      },
-    });
+      });
+    }
   }
 
   // Seed a starter savings goal idempotently
