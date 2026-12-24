@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   fetchAccounts,
   fetchAnalyticsOverview,
+  fetchBanks,
   fetchLoans,
   fetchTransactions,
 } from '../api/client.js';
@@ -64,8 +65,12 @@ export function HomePage() {
 
   const [hasAccounts, setHasAccounts] = useState(true);
   const [availableBalance, setAvailableBalance] = useState('0.00');
+  const [bankBalance, setBankBalance] = useState('0.00');
+  const [cashBalance, setCashBalance] = useState('0.00');
   const [savingsBalance, setSavingsBalance] = useState('0.00');
   const [totalMoney, setTotalMoney] = useState('0.00');
+  const [otherAccounts, setOtherAccounts] = useState([]);
+  const [banksList, setBanksList] = useState([]);
   const [incomeToday, setIncomeToday] = useState('0.00');
   const [spentToday, setSpentToday] = useState('0.00');
   const [spentThisMonth, setSpentThisMonth] = useState('0.00');
@@ -81,6 +86,7 @@ export function HomePage() {
       const todayBounds = getAddisTodayBounds();
       const [
         accountsRes,
+        banksRes,
         todayExpenseRes,
         todayIncomeRes,
         recentRes,
@@ -88,6 +94,7 @@ export function HomePage() {
         loansRes,
       ] = await Promise.all([
         fetchAccounts({ includeArchived: true }),
+        fetchBanks({ includeArchived: false }),
         fetchTransactions({
           type: 'EXPENSE',
           from: todayBounds.from,
@@ -105,10 +112,15 @@ export function HomePage() {
         fetchLoans(),
       ]);
 
-      setHasAccounts((accountsRes.accounts ?? []).length > 0);
+      const allAccs = accountsRes.accounts ?? [];
+      setHasAccounts(allAccs.length > 0);
       setAvailableBalance(accountsRes.availableBalance ?? '0.00');
+      setBankBalance(accountsRes.bankBalance ?? '0.00');
+      setCashBalance(accountsRes.cashBalance ?? '0.00');
       setSavingsBalance(accountsRes.savingsBalance ?? '0.00');
       setTotalMoney(accountsRes.totalMoney ?? accountsRes.totalBalance ?? '0.00');
+      setOtherAccounts(allAccs.filter((a) => !a.isArchived && !a.bankId));
+      setBanksList(banksRes.banks ?? []);
       setSpentToday(todayExpenseRes.summary?.totalExpense ?? '0.00');
       setIncomeToday(todayIncomeRes.summary?.totalIncome ?? '0.00');
       setSpentThisMonth(analyticsRes.comparison?.expense?.current ?? '0.00');
@@ -170,23 +182,7 @@ export function HomePage() {
         </section>
       )}
 
-      <section className="summary-strip" aria-label="Account balances">
-        <div className="summary-card">
-          <div className="meta-label">Available Balance</div>
-          <div className="summary-amount">
-            {loading ? '—' : formatCurrency(availableBalance)}
-          </div>
-          <div className="tx-desc">Cash, regular bank & mobile money</div>
-        </div>
-
-        <div className="summary-card">
-          <div className="meta-label">Total Savings</div>
-          <div className="summary-amount amount-income">
-            {loading ? '—' : formatCurrency(savingsBalance)}
-          </div>
-          <div className="tx-desc">Savings accounts</div>
-        </div>
-
+      <section className="summary-grid-4" aria-label="Account balances">
         <div className="summary-card">
           <div className="meta-label">Total Money</div>
           <div className="summary-amount">
@@ -194,27 +190,55 @@ export function HomePage() {
           </div>
           <div className="tx-desc">All active accounts combined</div>
         </div>
+
+        <div className="summary-card">
+          <div className="meta-label">Total Bank Balance</div>
+          <div className="summary-amount">
+            {loading ? '—' : formatCurrency(bankBalance)}
+          </div>
+          <div className="tx-desc">Checking, current &amp; bank savings</div>
+        </div>
+
+        <div className="summary-card">
+          <div className="meta-label">Total Cash Balance</div>
+          <div className="summary-amount">
+            {loading ? '—' : formatCurrency(cashBalance)}
+          </div>
+          <div className="tx-desc">Cash wallets on hand</div>
+        </div>
+
+        <div className="summary-card">
+          <div className="meta-label">Total Savings Account Balance</div>
+          <div className="summary-amount amount-income">
+            {loading ? '—' : formatCurrency(savingsBalance)}
+          </div>
+          <div className="tx-desc">
+            Everyday available: {loading ? '—' : formatCurrency(availableBalance)}
+          </div>
+        </div>
       </section>
 
       <section className="summary-grid-4" aria-label="Cash flow overview">
         <div className="summary-card">
-          <div className="meta-label">Today&apos;s Income</div>
-          <div className="summary-amount amount-income">
-            {loading ? '—' : formatCurrency(incomeToday)}
-          </div>
-          <div className="tx-desc">New income today</div>
-        </div>
-
-        <div className="summary-card">
-          <div className="meta-label">Today&apos;s Expenses</div>
+          <div className="meta-label">Today&apos;s Spending</div>
           <div className="summary-amount amount-expense">
             {loading ? '—' : formatCurrency(spentToday)}
           </div>
-          <div className="tx-desc">Spent today</div>
+          <div className="tx-desc">Expenses recorded today</div>
         </div>
 
         <div className="summary-card">
-          <div className="meta-label">This Month&apos;s Income</div>
+          <div className="meta-label">Monthly Spending</div>
+          <div className="summary-amount amount-expense">
+            {loading ? '—' : formatCurrency(spentThisMonth)}
+          </div>
+          <div className="tx-desc">
+            {analytics?.selectedMonthLabel || 'Current month'}
+          </div>
+        </div>
+
+        <div className="summary-card">
+          <div className="meta-label">Monthly Income</div>
           <div className="summary-amount amount-income">
             {loading ? '—' : formatCurrency(incomeThisMonth)}
           </div>
@@ -224,15 +248,77 @@ export function HomePage() {
         </div>
 
         <div className="summary-card">
-          <div className="meta-label">This Month&apos;s Expenses</div>
-          <div className="summary-amount amount-expense">
-            {loading ? '—' : formatCurrency(spentThisMonth)}
+          <div className="meta-label">Today&apos;s Income</div>
+          <div className="summary-amount amount-income">
+            {loading ? '—' : formatCurrency(incomeToday)}
           </div>
-          <div className="tx-desc">
-            {analytics?.selectedMonthLabel || 'Current month'}
-          </div>
+          <div className="tx-desc">New income today</div>
         </div>
       </section>
+
+      {!loading && (banksList.length > 0 || otherAccounts.length > 0) && (
+        <section className="card" aria-labelledby="bank-breakdown-heading">
+          <div className="card-header">
+            <div>
+              <h2 id="bank-breakdown-heading" className="card-title">
+                Balances by Bank &amp; Account
+              </h2>
+              <p className="card-description">
+                Actual account balances (separate from savings goals).
+              </p>
+            </div>
+            <Link to="/banks" className="text-link">
+              Manage banks →
+            </Link>
+          </div>
+          <div className="bank-breakdown-grid">
+            {banksList.map((bank) => (
+              <div className="bank-breakdown-card" key={bank.id}>
+                <div className="bank-breakdown-head">
+                  <strong>{bank.name}</strong>
+                  <strong>{formatCurrency(bank.totalBalance)}</strong>
+                </div>
+                {bank.accounts.length === 0 ? (
+                  <p className="tx-desc">No accounts yet</p>
+                ) : (
+                  <ul className="bank-breakdown-items">
+                    {bank.accounts.map((acc) => (
+                      <li className="bank-breakdown-item" key={acc.id}>
+                        <span>
+                          {acc.name}
+                          {acc.accountNumberMasked ? ` (${acc.accountNumberMasked})` : ''}
+                        </span>
+                        <span>{formatCurrency(acc.balance)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+
+            {otherAccounts.length > 0 && (
+              <div className="bank-breakdown-card">
+                <div className="bank-breakdown-head">
+                  <strong>Cash &amp; Other Accounts</strong>
+                  <strong>
+                    {formatCurrency(
+                      otherAccounts.reduce((sum, a) => sum + Number(a.balance || 0), 0),
+                    )}
+                  </strong>
+                </div>
+                <ul className="bank-breakdown-items">
+                  {otherAccounts.map((acc) => (
+                    <li className="bank-breakdown-item" key={acc.id}>
+                      <span>{acc.name}</span>
+                      <span>{formatCurrency(acc.balance)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {!loading && comparison && (
         <section className="card" aria-labelledby="mom-heading">
@@ -343,23 +429,42 @@ export function HomePage() {
                           ? 'Savings Deposit'
                           : tx.type === 'SAVINGS_WITHDRAWAL'
                             ? 'Savings Withdrawal'
-                            : tx.description || tx.type)}
+                            : tx.type === 'BANK_DEPOSIT'
+                              ? 'Bank Deposit'
+                              : tx.type === 'BANK_WITHDRAWAL'
+                                ? 'Bank Withdrawal'
+                                : tx.description || tx.type)}
                   </div>
                   <div className="tx-desc">
-                    {formatLocalDate(tx.occurredAt)} · {tx.account?.name}
+                    {formatLocalDate(tx.occurredAt)} ·{' '}
+                    {tx.account?.bank?.name ? `${tx.account.bank.name} — ` : ''}
+                    {tx.account?.name}
                     {tx.description ? ` · ${tx.description}` : ''}
+                    {tx.referenceNumber ? ` · Ref: ${tx.referenceNumber}` : ''}
                   </div>
                 </div>
                 <div
                   className={
-                    tx.type === 'INCOME' || tx.type === 'SAVINGS_WITHDRAWAL'
+                    tx.type === 'INCOME' ||
+                    tx.type === 'BANK_DEPOSIT' ||
+                    tx.type === 'SAVINGS_WITHDRAWAL' ||
+                    tx.type === 'LOAN_REPAYMENT_RECEIVED' ||
+                    tx.type === 'LOAN_BORROWED'
                       ? 'amount-income'
-                      : tx.type === 'EXPENSE' || tx.type === 'SAVINGS_DEPOSIT'
+                      : tx.type === 'EXPENSE' ||
+                          tx.type === 'BANK_WITHDRAWAL' ||
+                          tx.type === 'SAVINGS_DEPOSIT' ||
+                          tx.type === 'LOAN_GIVEN' ||
+                          tx.type === 'DEBT_REPAYMENT_PAID'
                         ? 'amount-expense'
                         : ''
                   }
                 >
-                  {tx.type === 'INCOME' ? '+' : tx.type === 'EXPENSE' ? '-' : ''}
+                  {tx.type === 'INCOME' || tx.type === 'BANK_DEPOSIT'
+                    ? '+'
+                    : tx.type === 'EXPENSE' || tx.type === 'BANK_WITHDRAWAL'
+                      ? '-'
+                      : ''}
                   {formatCurrency(tx.amount)}
                 </div>
               </li>
