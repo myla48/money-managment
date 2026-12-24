@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { PAGE_IMAGES } from '../utils/pageImages.js';
+import bgImage from '../assets/bg-image.png';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -38,7 +38,7 @@ export function LoginPage() {
   return (
     <div
       className="auth-forest-page"
-      style={{ backgroundImage: `url('${PAGE_IMAGES.login}')` }}
+      style={{ backgroundImage: `url(${bgImage})` }}
     >
       <div className="auth-forest-overlay" aria-hidden="true" />
 
