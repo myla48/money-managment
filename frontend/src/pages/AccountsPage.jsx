@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   createAccount,
   deleteAccount,
@@ -115,6 +116,12 @@ export function AccountsPage() {
             <span className="nav-badge">
               {TYPE_LABEL[acc.type] ?? acc.type}
             </span>
+            {acc.bank?.name && (
+              <span className="nav-badge">{acc.bank.name}</span>
+            )}
+            {acc.accountNumberMasked && (
+              <span className="tx-desc">{acc.accountNumberMasked}</span>
+            )}
             {acc.isArchived && <span className="nav-badge">Archived</span>}
           </div>
           <div>
@@ -269,7 +276,8 @@ export function AccountsPage() {
                 Your Accounts
               </h3>
               <p className="card-description">
-                {accounts.length} {accounts.length === 1 ? 'account' : 'accounts'} shown
+                {accounts.length} {accounts.length === 1 ? 'account' : 'accounts'} shown ·{' '}
+                <Link to="/banks" className="text-link">Manage banks →</Link>
               </p>
             </div>
           </div>
