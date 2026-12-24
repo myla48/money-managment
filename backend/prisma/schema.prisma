@@ -15,6 +15,14 @@ enum AccountType {
   OTHER
 }
 
+enum BankAccountType {
+  SAVINGS
+  CURRENT
+  CHECKING
+  FIXED_DEPOSIT
+  OTHER
+}
+
 enum CategoryType {
   INCOME
   EXPENSE
@@ -30,6 +38,8 @@ enum TransactionType {
   LOAN_REPAYMENT_RECEIVED
   LOAN_BORROWED
   DEBT_REPAYMENT_PAID
+  BANK_DEPOSIT
+  BANK_WITHDRAWAL
 }
 
 enum SavingsGoalStatus {
@@ -53,6 +63,7 @@ model User {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
+  banks          Bank[]
   accounts       Account[]
   categories     Category[]
   transactions   Transaction[]
@@ -61,25 +72,50 @@ model User {
   loanRepayments LoanRepayment[]
 }
 
+model Bank {
+  id         String   @id @default(uuid())
+  userId     String
+  name       String
+  isCustom   Boolean  @default(false)
+  notes      String?
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accounts Account[]
+
+  @@unique([userId, name])
+  @@index([userId, isArchived])
+}
+
 model Account {
-  id             String      @id @default(uuid())
-  userId         String
-  name           String
-  type           AccountType @default(CASH)
-  initialBalance Decimal     @default(0) @db.Decimal(14, 2)
-  currency       String      @default("ETB")
-  isArchived     Boolean     @default(false)
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  id                  String           @id @default(uuid())
+  userId              String
+  bankId              String?
+  name                String
+  type                AccountType      @default(CASH)
+  bankAccountType     BankAccountType?
+  accountNumberMasked String?
+  branchName          String?
+  description         String?
+  allowOverdraft      Boolean          @default(false)
+  initialBalance      Decimal          @default(0) @db.Decimal(14, 2)
+  currency            String           @default("ETB")
+  isArchived          Boolean          @default(false)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
   user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bank              Bank?           @relation(fields: [bankId], references: [id], onDelete: SetNull)
   transactions      Transaction[]   @relation("AccountTransactions")
   incomingTransfers Transaction[]   @relation("TransferToAccount")
   loans             Loan[]
   loanRepayments    LoanRepayment[]
 
-  @@unique([userId, name])
+  @@unique([userId, bankId, name])
   @@index([userId])
+  @@index([bankId])
 }
 
 model Category {
@@ -111,6 +147,7 @@ model Transaction {
   type              TransactionType
   amount            Decimal         @db.Decimal(14, 2)
   description       String?
+  referenceNumber   String?
   occurredAt        DateTime
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
