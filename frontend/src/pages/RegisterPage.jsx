@@ -62,7 +62,7 @@ export function RegisterPage() {
       footerLinkTo="/login"
     >
       {error && (
-        <div className="error-box" role="alert">
+        <div className="error-box auth-error-box" role="alert">
           {error}
         </div>
       )}
