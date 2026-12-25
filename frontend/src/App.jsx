@@ -5,6 +5,7 @@ import { useAuth } from './context/AuthContext.jsx';
 import { AccountsPage } from './pages/AccountsPage.jsx';
 import { AddTransactionPage } from './pages/AddTransactionPage.jsx';
 import { BanksPage } from './pages/BanksPage.jsx';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { IncomePage } from './pages/IncomePage.jsx';
 import { LoansPage } from './pages/LoansPage.jsx';
@@ -17,6 +18,7 @@ import { SettingsPage } from './pages/SettingsPage.jsx';
 import { SetupAccountsPage } from './pages/SetupAccountsPage.jsx';
 import { TodaySpendingPage } from './pages/TodaySpendingPage.jsx';
 import { TransactionsPage } from './pages/TransactionsPage.jsx';
+import { VerifyResetCodePage } from './pages/VerifyResetCodePage.jsx';
 
 function PublicOnlyRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -63,6 +65,22 @@ export default function App() {
         element={
           <PublicOnlyRoute>
             <RegisterPage />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <PublicOnlyRoute>
+            <ForgotPasswordPage />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/verify-reset-code"
+        element={
+          <PublicOnlyRoute>
+            <VerifyResetCodePage />
           </PublicOnlyRoute>
         }
       />
