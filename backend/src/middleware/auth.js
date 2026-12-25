@@ -32,7 +32,7 @@ function unauthorized(message = 'Authentication required.') {
 
 /**
  * Protects routes by validating the signed HTTP-only session cookie
- * (or Bearer token) and loading the current user from PostgreSQL.
+ * (or Bearer token), checking tokenVersion, and loading the current user.
  */
 export async function requireAuth(req, _res, next) {
   try {
@@ -45,14 +45,23 @@ export async function requireAuth(req, _res, next) {
 
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: SAFE_USER_SELECT,
+      select: {
+        ...SAFE_USER_SELECT,
+        tokenVersion: true,
+      },
     });
 
     if (!user) {
       return next(unauthorized('Session user no longer exists.'));
     }
 
-    req.user = user;
+    const tokenVersion = Number(payload.ver ?? 0);
+    if (tokenVersion !== user.tokenVersion) {
+      return next(unauthorized('Your session has expired. Please sign in again.'));
+    }
+
+    const { tokenVersion: _ignored, ...safeUser } = user;
+    req.user = safeUser;
     return next();
   } catch (error) {
     return next(error);
