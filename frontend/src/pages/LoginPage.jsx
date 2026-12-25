@@ -11,6 +11,7 @@ export function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -47,7 +48,7 @@ export function LoginPage() {
       footerLinkTo="/register"
     >
       {error && (
-        <div className="error-box" role="alert">
+        <div className="error-box auth-error-box" role="alert">
           {error}
         </div>
       )}
@@ -78,6 +79,19 @@ export function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+
+        <div className="auth-options-row">
+          <label className="auth-remember-label" htmlFor="login-remember">
+            <input
+              id="login-remember"
+              type="checkbox"
+              className="auth-checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+            />
+            <span>Remember me</span>
+          </label>
+        </div>
 
         <button
           type="submit"
