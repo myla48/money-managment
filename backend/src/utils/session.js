@@ -9,11 +9,12 @@ function signPayload(payloadB64) {
     .digest('base64url');
 }
 
-export function signSessionToken(userId) {
+export function signSessionToken(userId, tokenVersion = 0) {
   const now = Date.now();
   const ttlMs = env.sessionTtlDays * MS_PER_DAY;
   const payload = {
     sub: userId,
+    ver: Number(tokenVersion) || 0,
     iat: now,
     exp: now + ttlMs,
   };
