@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { AuthLayout } from '../components/auth/AuthLayout.jsx';
 import { PasswordInput } from '../components/auth/PasswordInput.jsx';
@@ -16,6 +16,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const destination = location.state?.from?.pathname || '/';
+  const resetSuccessMessage = location.state?.resetSuccessMessage || '';
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -47,6 +48,12 @@ export function LoginPage() {
       footerLinkText="Create an account"
       footerLinkTo="/register"
     >
+      {resetSuccessMessage && !error && (
+        <div className="success-box auth-success-box" role="status">
+          {resetSuccessMessage}
+        </div>
+      )}
+
       {error && (
         <div className="error-box auth-error-box" role="alert">
           {error}
@@ -91,6 +98,10 @@ export function LoginPage() {
             />
             <span>Remember me</span>
           </label>
+
+          <Link to="/forgot-password" className="auth-inline-link">
+            Forgot password?
+          </Link>
         </div>
 
         <button
