@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import bgImage from '../assets/bg-image.png';
+import { AuthLayout } from '../components/auth/AuthLayout.jsx';
+import { PasswordInput } from '../components/auth/PasswordInput.jsx';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -36,84 +37,56 @@ export function LoginPage() {
   }
 
   return (
-    <div
-      className="auth-forest-page"
-      style={{ backgroundImage: `url(${bgImage})` }}
+    <AuthLayout
+      activeTab="login"
+      headingId="login-heading"
+      title="Welcome back"
+      description="Sign in to access your personal ETB ledger."
+      footerText="New to MyFinance?"
+      footerLinkText="Create an account"
+      footerLinkTo="/register"
     >
-      <div className="auth-forest-overlay" aria-hidden="true" />
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      )}
 
-      <main className="auth-glass-card" aria-labelledby="login-heading">
-        <div className="auth-brand-header">
-          <div className="brand-mark" aria-hidden="true">
-            MF
-          </div>
-          <div>
-            <div className="auth-brand-name">MyFinance</div>
-            <p className="auth-tagline">A clearer way to manage your money.</p>
-          </div>
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <div className="form-field">
+          <label htmlFor="login-email" className="form-label auth-label">
+            Email
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            className="form-input auth-input"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </div>
 
-        <div className="auth-header">
-          <h1 id="login-heading" className="auth-title">
-            Sign in
-          </h1>
-          <p className="card-description">
-            Access your personal ETB ledger.
-          </p>
-        </div>
+        <PasswordInput
+          id="login-password"
+          label="Password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
-        {error && (
-          <div className="error-box" role="alert">
-            {error}
-          </div>
-        )}
-
-        <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          <div className="form-field">
-            <label htmlFor="login-email" className="form-label">
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              className="form-input"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="login-password" className="form-label">
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              className="form-input"
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary auth-submit"
-            disabled={submitting}
-          >
-            {submitting ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
-
-        <p className="auth-footer-text">
-          New to MyFinance? <Link to="/register">Create an account</Link>
-        </p>
-      </main>
-    </div>
+        <button
+          type="submit"
+          className="btn auth-submit auth-primary-btn"
+          disabled={submitting}
+        >
+          {submitting ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }
