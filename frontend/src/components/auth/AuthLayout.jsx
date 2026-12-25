@@ -3,6 +3,7 @@ import bgImage from '../../assets/bg-image.png';
 
 export function AuthLayout({
   activeTab,
+  showTabs = true,
   headingId,
   title,
   description,
@@ -29,22 +30,24 @@ export function AuthLayout({
           </div>
         </div>
 
-        <nav className="auth-mode-tabs" aria-label="Authentication mode">
-          <Link
-            to="/login"
-            className={`auth-mode-tab${activeTab === 'login' ? ' active' : ''}`}
-            aria-current={activeTab === 'login' ? 'page' : undefined}
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/register"
-            className={`auth-mode-tab${activeTab === 'register' ? ' active' : ''}`}
-            aria-current={activeTab === 'register' ? 'page' : undefined}
-          >
-            Create account
-          </Link>
-        </nav>
+        {showTabs && (
+          <nav className="auth-mode-tabs" aria-label="Authentication mode">
+            <Link
+              to="/login"
+              className={`auth-mode-tab${activeTab === 'login' ? ' active' : ''}`}
+              aria-current={activeTab === 'login' ? 'page' : undefined}
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/register"
+              className={`auth-mode-tab${activeTab === 'register' ? ' active' : ''}`}
+              aria-current={activeTab === 'register' ? 'page' : undefined}
+            >
+              Create account
+            </Link>
+          </nav>
+        )}
 
         <div className="auth-header">
           <h1 id={headingId} className="auth-title">
