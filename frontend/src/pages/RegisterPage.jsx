@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import bgImage from '../assets/bg-image.png';
+import { AuthLayout } from '../components/auth/AuthLayout.jsx';
+import { PasswordInput } from '../components/auth/PasswordInput.jsx';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -51,116 +52,82 @@ export function RegisterPage() {
   }
 
   return (
-    <div
-      className="auth-forest-page"
-      style={{ backgroundImage: `url(${bgImage})` }}
+    <AuthLayout
+      activeTab="register"
+      headingId="register-heading"
+      title="Create your account"
+      description="Start tracking your ETB income, spending, and savings."
+      footerText="Already have an account?"
+      footerLinkText="Sign in"
+      footerLinkTo="/login"
     >
-      <div className="auth-forest-overlay" aria-hidden="true" />
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      )}
 
-      <main className="auth-glass-card" aria-labelledby="register-heading">
-        <div className="auth-brand-header">
-          <div className="brand-mark" aria-hidden="true">
-            MF
-          </div>
-          <div>
-            <div className="auth-brand-name">MyFinance</div>
-            <p className="auth-tagline">A clearer way to manage your money.</p>
-          </div>
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <div className="form-field">
+          <label htmlFor="register-name" className="form-label auth-label">
+            Full Name
+          </label>
+          <input
+            id="register-name"
+            type="text"
+            className="form-input auth-input"
+            autoComplete="name"
+            placeholder="Your name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
         </div>
 
-        <div className="auth-header">
-          <h1 id="register-heading" className="auth-title">
-            Create your account
-          </h1>
-          <p className="card-description">
-            Start tracking your ETB income, spending, and savings.
-          </p>
+        <div className="form-field">
+          <label htmlFor="register-email" className="form-label auth-label">
+            Email
+          </label>
+          <input
+            id="register-email"
+            type="email"
+            className="form-input auth-input"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </div>
 
-        {error && (
-          <div className="error-box" role="alert">
-            {error}
-          </div>
-        )}
+        <PasswordInput
+          id="register-password"
+          label="Password"
+          autoComplete="new-password"
+          placeholder="At least 8 characters"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
-        <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          <div className="form-field">
-            <label htmlFor="register-name" className="form-label">
-              Full Name
-            </label>
-            <input
-              id="register-name"
-              type="text"
-              className="form-input"
-              autoComplete="name"
-              placeholder="Your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
+        <PasswordInput
+          id="register-confirm"
+          label="Confirm Password"
+          autoComplete="new-password"
+          placeholder="Re-enter your password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
+        />
 
-          <div className="form-field">
-            <label htmlFor="register-email" className="form-label">
-              Email
-            </label>
-            <input
-              id="register-email"
-              type="email"
-              className="form-input"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="register-password" className="form-label">
-              Password
-            </label>
-            <input
-              id="register-password"
-              type="password"
-              className="form-input"
-              autoComplete="new-password"
-              placeholder="At least 8 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="register-confirm" className="form-label">
-              Confirm Password
-            </label>
-            <input
-              id="register-confirm"
-              type="password"
-              className="form-input"
-              autoComplete="new-password"
-              placeholder="Re-enter your password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary auth-submit"
-            disabled={submitting}
-          >
-            {submitting ? 'Creating account…' : 'Create account'}
-          </button>
-        </form>
-
-        <p className="auth-footer-text">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
-      </main>
-    </div>
+        <button
+          type="submit"
+          className="btn auth-submit auth-primary-btn"
+          disabled={submitting}
+        >
+          {submitting ? 'Creating account…' : 'Create account'}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }
