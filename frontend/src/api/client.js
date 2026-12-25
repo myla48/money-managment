@@ -62,6 +62,27 @@ export function fetchCurrentUser() {
   return apiFetch('/auth/me');
 }
 
+export function requestPasswordResetCode(payload) {
+  return apiFetch('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function verifyPasswordResetCode(payload) {
+  return apiFetch('/auth/verify-reset-code', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function resetAccountPassword(payload) {
+  return apiFetch('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export function fetchAccounts({ includeArchived = false } = {}) {
   const query = includeArchived ? '?includeArchived=true' : '';
   return apiFetch(`/accounts${query}`);
