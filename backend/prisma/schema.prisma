@@ -58,6 +58,7 @@ model User {
   email        String        @unique
   name         String
   passwordHash String
+  tokenVersion Int           @default(0)
   currency     String        @default("ETB")
   timezone     String        @default("Africa/Addis_Ababa")
   createdAt    DateTime      @default(now())
@@ -70,6 +71,27 @@ model User {
   savingsGoals   SavingsGoal[]
   loans          Loan[]
   loanRepayments LoanRepayment[]
+  passwordResets PasswordReset[]
+}
+
+model PasswordReset {
+  id              String    @id @default(uuid())
+  userId          String
+  codeHash        String
+  expiresAt       DateTime
+  attemptCount    Int       @default(0)
+  maxAttempts     Int       @default(5)
+  verifiedAt      DateTime?
+  resetTokenHash  String?
+  resetExpiresAt  DateTime?
+  usedAt          DateTime?
+  invalidatedAt   DateTime?
+  createdAt       DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
 }
 
 model Bank {
