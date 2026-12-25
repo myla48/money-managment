@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { AuthLayout } from '../components/auth/AuthLayout.jsx';
 import { PasswordInput } from '../components/auth/PasswordInput.jsx';
+import { PasswordStrengthIndicator } from '../components/auth/PasswordStrengthIndicator.jsx';
+import { evaluatePasswordStrength } from '../utils/passwordStrength.js';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -27,8 +29,9 @@ export function RegisterPage() {
       setError('Please enter a valid email address.');
       return;
     }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+    const strength = evaluatePasswordStrength(password);
+    if (!strength.isValid) {
+      setError('Please choose a stronger password that meets all requirements.');
       return;
     }
     if (password !== confirmPassword) {
@@ -104,11 +107,13 @@ export function RegisterPage() {
           id="register-password"
           label="Password"
           autoComplete="new-password"
-          placeholder="At least 8 characters"
+          placeholder="Create a strong password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+
+        <PasswordStrengthIndicator password={password} />
 
         <PasswordInput
           id="register-confirm"
@@ -119,6 +124,19 @@ export function RegisterPage() {
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
         />
+
+        {confirmPassword.length > 0 && (
+          <p
+            className={`pw-match-message ${
+              password === confirmPassword ? 'match' : 'mismatch'
+            }`}
+            role="status"
+          >
+            {password === confirmPassword
+              ? '✓ Passwords match'
+              : '✕ Passwords do not match'}
+          </p>
+        )}
 
         <button
           type="submit"
