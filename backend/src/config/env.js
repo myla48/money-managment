@@ -14,4 +14,12 @@ export const env = {
     process.env.SESSION_SECRET || 'dev-only-insecure-session-secret-change-me',
   sessionCookieName: process.env.SESSION_COOKIE_NAME || 'myfinance_session',
   sessionTtlDays: Number(process.env.SESSION_TTL_DAYS) || 7,
+  smtp: {
+    host: process.env.SMTP_HOST || '',
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM || process.env.EMAIL_FROM || '',
+  },
 };
