@@ -1172,6 +1172,195 @@ code {
   border-color: #ffffff;
 }
 
+.auth-success-box {
+  background-color: rgba(22, 163, 74, 0.24);
+  border: 1px solid rgba(134, 239, 172, 0.48);
+  color: #f0fdf4;
+  backdrop-filter: blur(8px);
+}
+
+.auth-inline-link {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #d9e5dc;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(217, 229, 220, 0.45);
+  padding-bottom: 1px;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.auth-inline-link:hover {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.auth-code-input {
+  text-align: center;
+  letter-spacing: 0.45em;
+  font-size: 1.28rem;
+  font-weight: 700;
+  font-family: 'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.auth-resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+  font-size: 0.86rem;
+}
+
+.auth-resend-text {
+  color: #d9e5dc;
+}
+
+.auth-resend-btn {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.15rem 0.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  transition: opacity 0.18s ease, border-color 0.18s ease;
+}
+
+.auth-resend-btn:hover:not(:disabled) {
+  border-color: #ffffff;
+}
+
+.auth-resend-btn:disabled {
+  color: #d9e5dc;
+  border-bottom-color: transparent;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+/* Live password strength indicator */
+.pw-strength {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 12px;
+  background-color: rgba(12, 34, 27, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pw-strength-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+.pw-strength-title {
+  color: rgba(217, 229, 220, 0.88);
+  font-weight: 600;
+}
+
+.pw-strength-label {
+  font-weight: 700;
+}
+
+.pw-strength-label.empty {
+  color: rgba(217, 229, 220, 0.72);
+}
+
+.pw-strength-label.weak {
+  color: #fca5a5;
+}
+
+.pw-strength-label.fair {
+  color: #fcd34d;
+}
+
+.pw-strength-label.strong {
+  color: #86efac;
+}
+
+.pw-strength-label.very-strong {
+  color: #6ee7b7;
+}
+
+.pw-strength-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.pw-strength-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.pw-strength-fill.weak {
+  background-color: #ef4444;
+}
+
+.pw-strength-fill.fair {
+  background-color: #f59e0b;
+}
+
+.pw-strength-fill.strong {
+  background-color: #22c55e;
+}
+
+.pw-strength-fill.very-strong {
+  background-color: #10b981;
+}
+
+.pw-requirements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.pw-requirement {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.79rem;
+  transition: color 0.18s ease;
+}
+
+.pw-requirement.met {
+  color: #bbf7d0;
+}
+
+.pw-requirement.missing {
+  color: rgba(217, 229, 220, 0.74);
+}
+
+.pw-req-icon {
+  font-weight: 700;
+  width: 14px;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.pw-match-message {
+  margin-top: -0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pw-match-message.match {
+  color: #bbf7d0;
+}
+
+.pw-match-message.mismatch {
+  color: #fecaca;
+}
+
 @media (max-width: 560px) {
   .auth-glass-page {
     padding: 1.25rem 0.9rem;
